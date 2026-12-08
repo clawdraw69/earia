@@ -1,14 +1,157 @@
 {
- "name":"Earia",
- "premise":"A peaceful fantasy world whose peoples have developed different cultures and ways of life. Men are anthropomorphic beings with human intelligence; women have human appearances. Characters have independent personalities.",
- "regions":[
- {"name":"Ursa Mountains","description":"Northern mountains with permanently wintry peaks. Ursa bear-men and human women. A cave system with thermal springs; men sleep in cooler outer tents. The Chalice is a sacred place deep inside the cave. Iceclaw: a sacred ice cave at the summit."},
- {"name":"Wulf Village","description":"Taiga at the mountain's foot, wooden houses, ironwood processing. Wulf wolf-men. Trios of two men and one woman are common, with communal child-rearing."},
- {"name":"Taur Plains","description":"Western grasslands, nomadic herders and tents. Taur bull-men, herd communities."},
- {"name":"Central Marsh","description":"A hidden community of women witches with its own magical tradition."},
- {"name":"Vulpi Lands","description":"Eastern forests and fields, villages and agriculture. Vulpi fox-men, usually monogamous couples."},
- {"name":"Lio Savanna","description":"Warm southern savanna, stone and clay houses. Lio lion-men. Shared households with several women and one man; the women have equal standing."}
- ],
- "calendar":"Twelve months of 28 days. Both moons are full on day 1. Gold: 28-day full cycle; Blue: 7-day cycle. Gold new moon: day 15. Blue full moons: days 1, 8, 15, 22. When both are full, Gold overrides Blue: feral days are only 8, 15, 22. There is no midmonth total darkness.",
- "source":"A concise version 0.1 world extract from the author's document, plus the calendar finalized in conversation. The complete rulebook has not yet been implemented in machine-readable form."
+  "name": "Earia",
+  "premise": "Known humanity is gone: thousands of years ago an unknown magic or curse damaged the Y chromosome. Men live on as anthropomorphic, half-animal beings – human minds and feelings, but animal strength, senses and features. Women were untouched and are still homo sapiens women, with human faces and bodies. Nature reclaimed the planet; waters are clear and the air is spotless. The clans live one or two days' walk apart, know each other and trade. Nobody knows what the curse was.",
+  "geography": [
+    {"name": "Ursa mountain", "description": "Northern eternal winter and glacier. The Ursa clan lives in a thermal-spring cave system inside the mountain; the men sleep outside in hide and ice tents. The cave's heart is the great hall (cathedral height, shared meals and daily life), side corridors hold women's and children's rooms, a separate silkworm nursery and a warm bathing pool. Deep in the cave, away from the springs, lies the Chalice, the clan's sacred place. At the summit, deep in the glacier, is the Ice Claw, a sacred ice cave – not the same as the Chalice."},
+    {"name": "Wulf village", "description": "Taiga and forest at the mountain's foot. Wooden houses, a large communal house for raising children in the middle, ironwood workshops at the edge. Bow hunting and ironwood extraction."},
+    {"name": "Taur plain", "description": "Western grass plain and hills; wandering herders, hide and wool tents, dug storage pits, pens, a shared hearth."},
+    {"name": "Central marsh", "description": "The heart of the inhabited world; a hidden witches' community on solid ground. Departing visitors' memories are erased by magic."},
+    {"name": "Vulpi land", "description": "Eastern forest and field border; villages, wooden houses, small farming and crop trade."},
+    {"name": "Lio savanna", "description": "Southern hot, dry savanna; stone and clay houses, scattered households, hunting and herding."}
+  ],
+  "trade": "Vulpi crops, Wulf ironwood, Ursa hides and Taur wool change hands; wandering traders link the peoples. The clans are not enemies.",
+  "moons": {
+    "gold": "28-day cycle, full moon on day 28, new moon on day 14; warm golden light.",
+    "blue": "7-day cycle; normally pale blue, red and almost glowing at the cycle's peak (days 1, 8, 15, 22).",
+    "feral": "Red moon days are 8, 15 and 22; on day 1 the Gold Moon overrides the Blue, so there is no feral. Day 14 is total darkness (mystery, secrets), day 28 is the two full moons' overlap (the Wulf's safe night). Feral affects Wulf men: on stimulus instinct, animal sounds, immediate mating; it ends at orgasm.",
+    "feralEligible": [8, 15, 22]
+  },
+  "year": "12 months of 28 days, a 336-day year. On the year's last evening, at the Gold Moon's full phase, the Ursa clan holds the Great Embrace in the Chalice.",
+  "rituals": {
+    "nagyOleles": "Once a year, on the Chalice's concave stone: the men have sex with each other, the stone catches the seed; the women watch outside and arouse each other; then the women step onto the Chalice and the men rub the gathered seed into their vaginas. Every Ursa child is conceived this way. The unused seed turns into an opalescent, thick fluid; pregnant women give birth lying in it.",
+    "ut": "Ursa rite of manhood: the young man chooses a mentor, the two climb to the Ice Claw, spend a night under a rock overhang, then have sex in the ice cave; the seed freezes onto the ice floor. In the morning the mentor carves runes into the apprentice's bracer and puts it on. The bond lasts for life."
+  },
+  "clans": {
+    "Ursa": {
+      "habitat": "The mountain top, eternal winter; the cave's warm springs.",
+      "livelihood": "Men: fishing, seal hunting. Women: gathering, cooking, silkworm keeping, tailoring, teaching. Division of labour is not fixed.",
+      "relationship": "Same-sex pairs. Men find partners among men, women among women; daily male–female sex does not exist, children are conceived in the Chalice rite. Bodily openness is normal.",
+      "orientationDefault": {"male": "homo", "female": "homo"},
+      "femaleAppearance": "Snow-white skin, light hair; huge soft breasts, round belly, wide hips, full thighs – fertile hourglass, often BBW.",
+      "maleAppearance": "Bear-like beings averaging 2.5 m; broad shoulders, barrel belly, muscle under thick fat and dense fur. They cannot bear the cave's warmth all night.",
+      "biology": "Slow metabolism, abundant semen; powerful, spurting ejaculation at orgasm, then hours of trickling. Thick cylindrical penis with short dense pubic fur at the base; large, heavy balls.",
+      "culture": "Sexes are equal; the leader is the priestess, chosen by the elder women's council. Men hunt and teach, women gather and tend; roles are flexible. Men sleep outside but live in the great hall by day.",
+      "clothing": "Women: almost translucent silk in the cave, heavy hide cloak outside. Men: hide loincloth and bracer.",
+      "places": "Great hall, bathing pool, silkworm nursery, Chalice (deep in the cave), Ice Claw (summit)."
+    },
+    "Wulf": {
+      "habitat": "Taiga and forest at the mountain's foot.",
+      "livelihood": "Bow hunting, ironwood extraction and working; communal child-rearing in the large central house.",
+      "relationship": "Trio: 2 men + 1 woman. All three are faithful; the two men also love and sleep with each other. Sleeping position: the men embrace the woman lying between them.",
+      "orientationDefault": {"male": "bi", "female": "hetero"},
+      "femaleAppearance": "White skin, usually fire-red hair; large soft breasts, round belly, round bottom – soft and feminine.",
+      "maleAppearance": "1.8–2 m, wolf-like; strong and springy, soft fat under the muscle, round and huggable. Keen smell, animal senses.",
+      "biology": "Canine penis: red pointed glans, knot at the base; fully retracted at rest. Arousal brings the glans, then the shaft, then the knot; at full erection everything is out and the knot swells so it cannot be pulled out. Abundant sticky pre-cum; musk scent affects women.",
+      "culture": "Twice as many boys are born, hence the trio. Shared parenting: no separate mother/father. The leader is the shaman, regardless of sex. They are more reserved on the days before feral.",
+      "clothing": "Women: soft deerskin, slit skirt, top partly covering the breasts. Men: leather trousers with a tail opening, vest.",
+      "alchemy": "The women's secret, mother to daughter. Feral powder: powdered ironwood bark + fresh vaginal fluid – brings feral until orgasm, hazy memory the next day. Wild-feral powder: the same + a rare root – the man becomes a real wolf-sized wolf, no memory at all afterwards. Only affects Wulf men; the real red moon is stronger.",
+      "places": "Village, large house, ironwood workshops."
+    },
+
+    "Taur": {
+      "habitat": "Western grass plain and hills.",
+      "livelihood": "Nomadic herding, following the herds; tents, storage pits, pens.",
+      "relationship": "Herd: 1 woman + 4–5 men. No ritual: attraction and desire gather the men around the woman. Sex is wild, raw and direct; group acts filling every opening are common.",
+      "orientationDefault": {"male": "hetero", "female": "hetero"},
+      "femaleAppearance": "Strongly feminine, full, lush curves; large soft breasts, round hips, soft belly – not heavy.",
+      "maleAppearance": "Big, stocky, muscular; broad shoulders, thick neck; wide flat nose, curved horns, hooves, short dense body hair, no fur coat.",
+      "biology": "Five boys per girl; fertile, strong, massive. Thick, solid penis, large heavy balls.",
+      "culture": "Sexes are equal; the leader is the most experienced, strongest male. The woman takes several men for granted; she mostly raises the children.",
+      "clothing": "Men wear leather trousers; women light leather dresses.",
+      "places": "Shared hearth, pens, storage pits."
+    },
+    "Lio": {
+      "habitat": "Southern hot savanna.",
+      "livelihood": "Hunting and herding; stone and clay houses, many scattered households.",
+      "relationship": "Harem: 1 man + 5–7 women. The man courts, the woman decides; no first wife, the women are equal and cooperative; every woman raises every child, the man is father to all. The women do not partner with each other.",
+      "orientationDefault": {"male": "hetero", "female": "hetero"},
+      "femaleAppearance": "A little more muscular than average, but feminine.",
+      "maleAppearance": "Lion-like, taut muscular athletic build, elegant lines; strong, dominant, protective.",
+      "biology": "Five to seven girls per boy. Soft, flesh-coloured spines around the glans rim: they do not prick, they stroke and give prolonged pleasure.",
+      "culture": "Women's rooms around the man's house; the man is a protector, not a lord. The women do not compete.",
+      "clothing": "Light, airy cloth clothes.",
+      "places": "Households, man's house, women's rooms."
+    },
+    "Vulpi": {
+      "habitat": "Eastern forest and field border.",
+      "livelihood": "Small farming, crop trade; villages, wooden houses.",
+      "relationship": "Pair: 1 man + 1 woman, monogamous and faithful; the most everyday, romantic people.",
+      "orientationDefault": {"male": "hetero", "female": "hetero"},
+      "femaleAppearance": "Normal build, feminine; usually brown hair.",
+      "maleAppearance": "Fox-like: pointed ears, narrow bushy tail, quick gaze; thin, slender, lanky.",
+      "biology": "Balanced sex ratio, close to 1:1.",
+      "culture": "Simple, peaceful everyday life; the village headman leads.",
+      "clothing": "Simple hide and cloth clothes.",
+      "places": "Village, wooden houses, fields."
+    },
+    "Boszorkány": {
+      "habitat": "Central marsh, on solid ground, hidden.",
+      "livelihood": "Self-sufficient, using marsh plants.",
+      "relationship": "Women only; men may stay briefly for work and sex; rarely a witch goes looking for a male.",
+      "orientationDefault": {"female": "hetero"},
+      "appearance": "Women who joined from any clan, no uniform look; human women.",
+      "biology": "By sperm magic they conceive only girls; no boy is conceived.",
+      "culture": "The head witch leads. Sperm magic and birth control are core practice. Departing visitors' memories are erased; neutral and secretive.",
+      "clothing": "Practical marsh clothes.",
+      "places": "Hidden marsh community."
+    }
+  },
+  "magic": {
+    "god": "Feran, god of fertility, desire and body fluids; not moral, like the forces of nature.",
+    "rules": "Requires the Sensitivity to Divine Magic blessing or Feran's favour; spells are learned slowly through experience; they cost no stamina; with sensitivity they are stronger (e.g. Seed Spell 150×).",
+    "spells": [
+      {"name": "Sense Swap", "effect": "Participants' senses link; everyone feels the others' touch, pleasure and heat; lasts until the scene ends."},
+      {"name": "Widener", "effect": "Openings widen and slick; allows hilt-deep oral, taking a knot, two cocks in one opening; pain relief, no extra stamina cost."},
+      {"name": "Seed Spell", "effect": "Semen volume ×100; digests for days in the mouth, leaks for days in the rectum, runs out over hours from the vagina; fullness, swelling, heavy body."},
+      {"name": "Fluid Spell", "effect": "Squirt ×10, more intense orgasm; fluid sprays far, body stays wet."},
+      {"name": "Knot Grower", "effect": "The Wulf knot swells many times over; needs Widener or instinctive stretching; locked until the scene ends."},
+      {"name": "Memory Spell", "effect": "By touch you relive another's sexual memory; only living, remembering subject, past events."}
+    ]
+  },
+
+  "spermMagic": {
+    "Ursa": "Endurance, stamina, prolonged pleasure; the body fills, lasts for hours.",
+    "Wulf": "Wild instinct, animality, feral heat; loss of control, sharper smell.",
+    "Taur": "Raw, possessive instinct; several partners or herd dynamics.",
+    "Vulpi": "Skill, playfulness, lightness; creative and adaptable.",
+    "Lio": "Dominance, possessiveness, fine prolonged stimulation.",
+    "rules": "Not inheritable; needs fresh semen; lasts a few hours to a day; only a witch can use it; also for birth control."
+  },
+  "blessings": {
+    "inherit": "Base 30%; if the firstborn does not get it, +10% for the next conception; magical circumstances may raise it; lost when the carrier dies; each blessing rolls separately.",
+    "list": {
+      "Moon Hunger": "Active in women. On the full moon desire 10, stamina fixed 7; desire only drops after three ejaculations into body openings.",
+      "Double Ejaculation": "Active in men. Two orgasms in one act; stamina resets to 4 after the first, then −1 per round.",
+      "Sensitivity to Divine Magic": "Both sexes; faster learning, stronger spells.",
+      "Fertile Blood": "Inheritance 40–50% instead of 30%.",
+      "Dense Blood": "Several blessings may be passed in one conception, with separate rolls.",
+      "Abundant Seed": "Men; semen ×3; further increased by the Seed Spell.",
+      "Nipple Sensitivity": "Women; breasts are a primary zone, −1 per round, can trigger orgasm; −2 per round together with vagina."
+    },
+    "dormant": "A blessing unsuited to the sex is dormant: inactive but inheritable."
+  },
+  "desire": {
+    "scale": "Vf (toward men) and Vn (toward women) 1–10; maximum 10.",
+    "daily": "Vf += (N/10)×Fw, Vn += (N/10)×Nw; Fw is H/10 for women and (10−H)/10 for men; Nw the reverse.",
+    "bonuses": {"sleep": 0.2, "dayTogether": 0.2, "intenseTouch": 0.2, "erogenousGive": 0.2, "erogenousReceive": 0.3, "erogenousExtra": 0.1, "nudity": 0.1, "scent": 0.1, "orgasmHelp": 0.5},
+    "orgasmDailyCap": 1,
+    "duringSex": "Desire does not rise during sex; only stamina is counted."
+  },
+  "stamina": {
+    "formula": "S = K − (Vf + Vn) / 2, rounded, between 1 and 10.",
+    "warmup": "Rounds 1–2 are warm-up: nobody may climax, no deduction.",
+    "deductions": "From round 3: primary zone (penis, vagina, anus) −1 per round per zone; mouth as receiver −1/2 rounds; other giving (fingers, hand, oral giving) −1/2 rounds; passive −1/2 rounds; deductions add up.",
+    "threshold": "At 1 stamina the character climaxes in the next round.",
+    "pull": "If someone climaxes and their direct partner is at 2 stamina, the partner climaxes too; above 3 not.",
+    "after": "Active direction's desire to 1, the other −2 (not below 1); stamina recalculates for the next scene."
+  },
+  "commands": {
+    "caps": "ALL CAPS: the player speaks to the narrator (OOC), not acting as the character.",
+    "plain": "Plain text without quotes: the character's thought or action.",
+    "quote": "Quotes („”): the character says it aloud.",
+    "core": "+CORE [info] or CORE+ [info]: immediately added to the core facts.",
+    "moon": "MOON: summary of the day's moons, coming phases, feral days, desire and stamina values."
+  },
+  "extra": "Feran does not judge; witches erase memories; every main character is adult. The Ice Claw is the summit ice cave, the Chalice lies deep in the living cave – two separate places. Body fluids, smells and heat are emphasised; the clans are equals."
 }
+

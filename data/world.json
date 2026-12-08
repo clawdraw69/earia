@@ -1,14 +1,157 @@
 {
-  "name":"Earia",
-  "premise":"Békés fantasy világ, amelynek népei eltérő kultúrákat és életmódokat alakítottak ki. A férfiak antropomorf, emberi értelmű lények; a nők emberi megjelenésűek. A karakterek önálló személyiséggel rendelkeznek.",
-  "regions":[
-    {"name":"Ursa-hegység","description":"Északi hegyvidék, örök téli csúcsok. Ursa medveférfiak és emberi nők. Termálforrásos barlangrendszer; a férfiak a hűvösebb külső sátrakban alszanak. A Kehely szent hely a barlang mélyén. Jégkarom: szent jégbarlang a hegycsúcson."},
-    {"name":"Wulf falu","description":"Tajga a hegy lábánál, faházak, vasfa-feldolgozás. Wulf farkasférfiak. Gyakori a két férfiból és egy nőből álló trió, közösségi gyermeknevelés."},
-    {"name":"Taur puszta","description":"Nyugati füves vidék, nomád pásztorok, sátrak. Taur bikaférfiak, csordaközösségek."},
-    {"name":"Központi mocsár","description":"Rejtett női boszorkányközösség, saját mágikus hagyománnyal."},
-    {"name":"Vulpi vidék","description":"Keleti erdők és mezők, falvak és földművelés. Vulpi rókaférfiak, jellemzően monogám párok."},
-    {"name":"Lio szavanna","description":"Déli meleg szavanna, kő- és agyagházak. Lio oroszlánférfiak. Több nőből és egy férfiból álló, közös háztartások, a nők egyenrangúak."}
+  "name": "Earia",
+  "premise": "Az ismert emberiség megszűnt: több ezer éve egy ismeretlen mágia vagy átok roncsolta az Y-kromoszómát. A férfiak antropomorf, félig állati lényekként élnek tovább – emberi értelemmel és érzelemmel, de állati erővel, érzékekkel és jegyekkel. A nők genetikai érintetlenségük miatt ma is homo sapiens nők, emberi arccal és testtel. A természet visszafoglalta a bolygót; a vizek tiszták, a levegő makulátlan. A klánok 1–2 napi járóföldre élnek egymástól, ismerik és kereskednek egymással. Azt, hogy mi volt az átok, senki sem tudja.",
+  "geography": [
+    {"name": "Ursa-hegység", "description": "Északi, örök tél és gleccser. Az Ursa klán otthona a hegy gyomrában húzódó, termálforrásos barlangrendszer; a férfiak kint, bőr- és jégsátrakban alszanak. A barlang szíve a nagyterem (katedrális magasságú, közös étkezés és mindennapok), oldalfolyosóin női és gyermekszobák, elkülönített hernyótenyésztő rész, meleg vizű fürdőmedence. A barlang mélyén, a forrásoktól távolabb a Kehely, a klán szent helye. A hegycsúcson, a gleccser mélyén a Jégkarom nevű szent jégbarlang – a Kehellyel nem azonos."},
+    {"name": "Wulf falu", "description": "Tajga és erdő a hegy lábánál. Faházak, középen a gyerekeket nevelő nagy ház, a falu szélén vasfa-műhelyek. Vadászat íjjal, vasfa-kitermelés."},
+    {"name": "Taur puszta", "description": "Nyugati füves puszta és dombvidék; vándorló pásztorok, bőr- és gyapjúsátrak, földbe ásott tárolóvermek, karámok, közös tűzhely."},
+    {"name": "Központi mocsár", "description": "A lakott világ közepe; szilárd talajon rejtett boszorkányközösség. A távozók emlékét mágiával törlik."},
+    {"name": "Vulpi vidék", "description": "Keleti erdő és mező határa; falvak, faházak, kis mezőgazdaság, terménykereskedelem."},
+    {"name": "Lio szavanna", "description": "Déli meleg, száraz szavanna; kő- és agyagházak, szétszórt háztartások, vadászat és állattartás."}
   ],
-  "calendar":"12 darab 28 napos hónap. Az első napon mindkét hold teli. Arany: 28 napos teljes ciklus; Kék: 7 napos. Arany újhold: 15. nap. Kék telihold: 1., 8., 15., 22. nap. Kettős teliholdkor Arany felülírja Kéket: feral csak 8.,15.,22. nap. Nincs hóközepi teljes sötétség.",
-  "source":"A szerző dokumentumából készült tömör 0.1 világkivonat és a beszélgetésben véglegesített naptár. A teljes szabálykönyv még nincs gépi formába átvezetve."
+  "trade": "A vulpi termények, a wulf vasfa, az ursa bőrök és a taur gyapjú cserél gazdát; vándor kereskedők kötik össze a népeket. A klánok nem ellenségek.",
+  "moons": {
+    "gold": "28 napos ciklus, telihold a 28. napon, újhold a 14. napon; meleg aranyló fény.",
+    "blue": "7 napos ciklus; normál esetben halványkék, a ciklus tetőzésén (1., 8., 15., 22. nap) vörös, szinte izzó.",
+    "feral": "A vörös hold napjai a 8., 15. és 22.; az 1. napon az Arany Hold felülírja a Kéket, ezért nincs feral. A 14. nap teljes sötétség (misztikum, titkok), a 28. nap a két telihold metszete (a wulfok biztonságos éjszakája). A feral wulf férfiakat érint: inger hatására ösztön, állati hangok, azonnali párzás; orgazmusnál megszűnik.",
+    "feralEligible": [8, 15, 22]
+  },
+  "year": "12 hónap, minden hónap 28 nap, az év 336 napos. Az év utolsó estéjén, az Arany Hold teliholdjánál az Ursa klán a Kehelyben tartja a Nagy Ölelést.",
+  "rituals": {
+    "nagyOleles": "Évente egyszer, a Kehely homorú kőlapján: a férfiak egymással szeretkeznek, a kőlap felfogja a magot; a nők kívül figyelnek és egymást izgatják; majd a nők lépnek a Kehelyre, és a férfiak a hüvelyükbe kenik a felgyűlt magot. Minden ursa gyermek így fogan. A fel nem használt mag opálos, sűrű folyadékká alakul; a várandós nők ebbe feküdve szülnek.",
+    "ut": "Ursa férfivá válási rítus: a fiatal férfi mentort választ, ketten felkapaszkodnak a Jégkaromba, egy éjszakát sziklaeresz alatt töltenek, majd a jégbarlangban aktus; a mag a jégpadlóra fagy. Reggel a mentor rúnákat vés a tanítvány alkarvédőjére és ráadja. A mentor–mentorált kötelék életre szól."
+  },
+  "clans": {
+    "Ursa": {
+      "habitat": "A hegy teteje, örök tél; a barlang meleg termálforrásai.",
+      "livelihood": "Férfiak: halászat, fókavadászat. Nők: gyűjtés, főzés, hernyótenyésztés, ruhakészítés, tanítás. A munkamegosztás nem kötött.",
+      "relationship": "1–1 azonos nemű. A férfiak a maguk között, a nők a maguk között találnak társat; mindennapi férfi–nő szex nincs, a gyermekek a Kehely rítusában fogannak. A testhez való viszony nyílt.",
+      "orientationDefault": {"male": "homo", "female": "homo"},
+      "femaleAppearance": "Hófehér bőr, világos haj; hatalmas puha mellek, kerek pocak, széles csípő, telt combok – termékeny homokóra, gyakran BBW.",
+      "maleAppearance": "Átlagosan 2,5 m magas medveszerű lények; széles váll, hordó méretű has, izom vastag zsírréteg és sűrű bunda alatt. A barlang melegét nem viselik el egész éjszaka.",
+      "biology": "Lassú anyagcsere, bőséges ondó; orgazmuskor erős, lökésszerű ejakuláció, majd órákon át csordogálás. Hímtag vastag, hengeres, tövénél sűrű rövid szőrzet; nagy, nehéz herék.",
+      "culture": "A nemek egyenrangúak; a vezető a papnő, akit az idősebb asszonyok tanácsa választ. Férfiak vadásznak és tanítanak, nők gyűjtenek és gondoznak; a szerepek rugalmasak. A férfiak kint alszanak, de napközben a nagyteremben élnek.",
+      "clothing": "Nők: csaknem áttetsző selyemruha a barlangban, kint vastag bőrköpeny. Férfiak: bőr ágyékkötő és alkarvédő.",
+      "places": "Nagyterem, fürdőmedence, hernyótenyésztő rész, Kehely (a barlang mélyén), Jégkarom (hegycsúcs)."
+    },
+    "Wulf": {
+      "habitat": "Tajga és erdő a hegy lábánál.",
+      "livelihood": "Vadászat íjjal, vasfa-kitermelés és feldolgozás; közös gyermeknevelés a falu közepi nagy házban.",
+      "relationship": "Trió: 2 férfi + 1 nő. Mindhárman hűségesek; a két férfi egymást is szereti és együtt is szeretkeznek. Alvási pozíció: a két férfi körülöleli a középen fekvő nőt.",
+      "orientationDefault": {"male": "bi", "female": "hetero"},
+      "femaleAppearance": "Fehér bőr, jellemzően tűzvörös haj; nagy puha mellek, gömbölyű has, kerek fenék – lágy, nőies forma.",
+      "maleAppearance": "1,8–2 m, farkasszerű; erős és ruganyos, izmok felett puha zsírpárna, gömbölyded, ölelős test. Fejlett szaglás, állati érzékek.",
+      "biology": "Kutya-szerű hímtag: vörös csúcsos makk, tövénél knot; nyugalomban visszahúzódik. Izgalomkor makk, majd rúd, végül knot; teljes erekciónál minden kint, a knot megduzzad és nem húzható ki. Bőséges, ragacsos előváladék; pézsmaillat hat a nőkre.",
+      "culture": "Kétszer annyi fiú születik, ezért a trió. Közös gyermeknevelés: nincs külön anya/apa. Vezető a sámán, nemtől függetlenül. A feral előtti napokban visszafogottabbak.",
+      "clothing": "Nők: puha őzbőr, hasított szoknya, a mellett részben takaró felsőrész. Férfiak: bőr nadrág farokrés-sel, mellény.",
+      "alchemy": "A nők anyáról lányra szálló titka. Feral por: vasfa porított kérge + friss hüvelyváladék – feralt idéz elő orgazmusig, másnapra homályos emlék. Vad-feral por: ugyanez + ritka gyökér – a férfi igazi farkassá nő, másnapra semmi emlék. Csak wulf férfiakra hat; a valódi vörös hold erősebb.",
+      "places": "Falu, nagy ház, vasfa-műhelyek."
+    },
+
+    "Taur": {
+      "habitat": "Nyugati füves puszta, dombvidék.",
+      "livelihood": "Nomád pásztorkodás, csordák követése; sátrak, tárolóvermek, karámok.",
+      "relationship": "Csorda: 1 nő + 4–5 férfi. Nincs rituálé: a vonzás és vágy gyűjti a férfiakat a nő köré. A szex vad, nyers, közvetlen, gyakori a csoportos, minden nyílást kitöltő együttlét.",
+      "orientationDefault": {"male": "hetero", "female": "hetero"},
+      "femaleAppearance": "Határozottan nőies, telt, buja idomok; nagy puha mellek, gömbölyű csípő, lágy has – nem nehéz alkat.",
+      "maleAppearance": "Nagyok, tagbaszakadtak, izmosak; széles váll, vastag nyak; széles lapos orr, ívelt szarvak, paták, rövid sűrű testszőrzet, nincs bunda.",
+      "biology": "Öt fiú egy lányra; termékeny, erős, masszív. Vastag, tömör hímtag, nagy nehéz herék.",
+      "culture": "Nemek egyenrangúak; a vezető a legtapasztaltabb, legerősebb hím. A nő természetesnek veszi a több férfit; a gyerekeket főleg ő neveli.",
+      "clothing": "Férfiak bőr nadrág; nők könnyű bőrruha.",
+      "places": "Közös tűzhely, karámok, tárolóvermek."
+    },
+    "Lio": {
+      "habitat": "Déli meleg szavanna.",
+      "livelihood": "Vadászat, állattartás; kő- és agyagházak, sok szétszórt háztartás.",
+      "relationship": "Hárem: 1 férfi + 5–7 nő. A férfi udvarol, a nő dönt; nincs főfeleség, a nők egyenlők és együttműködők; minden nő nevel minden gyermeket, a férfi minden gyerek apja. A nők egymás között nem társulnak.",
+      "orientationDefault": {"male": "hetero", "female": "hetero"},
+      "femaleAppearance": "Az átlagosnál kissé izmosabb, de nőies.",
+      "maleAppearance": "Oroszlánszerű, feszes izmos sportos alkat, elegáns vonalak; erős, domináns, védelmező.",
+      "biology": "Öt–hét lány egy fiúra. A makk peremén puha, hússzínű tüskék: nem szúrnak, simogatnak, elnyújtott gyönyört adnak.",
+      "culture": "Egy férfi háza körül női szobák; a férfi védelmező, nem úr. A nők nem versengenek.",
+      "clothing": "Könnyű, szellős szövetruhák.",
+      "places": "Háztartások, férfiház, női szobák."
+    },
+    "Vulpi": {
+      "habitat": "Keleti erdő és mező határa.",
+      "livelihood": "Kis mezőgazdaság, terménykereskedelem; falvak, faházak.",
+      "relationship": "Pár: 1 férfi + 1 nő, monogám, hűséges; a leginkább hétköznapi, romantikus nép.",
+      "orientationDefault": {"male": "hetero", "female": "hetero"},
+      "femaleAppearance": "Normál testalkatú, nőies; haja általában barna.",
+      "maleAppearance": "Rókafélék: hegyes fülek, keskeny bozontos farok, fürge tekintet; vékony, karcsú, nyúlánk.",
+      "biology": "Kiegyensúlyozott nemi arány, közel 1:1.",
+      "culture": "Egyszerű, békés mindennapok; a falu élén az elöljáró.",
+      "clothing": "Egyszerű bőr- és szövetruhák.",
+      "places": "Falu, faházak, mezők."
+    },
+    "Boszorkány": {
+      "habitat": "Központi mocsár, szilárd talajon, rejtve.",
+      "livelihood": "Önellátó, mocsári növények hasznosítása.",
+      "relationship": "Csak nők; férfiak rövid időre maradhatnak munkára és szexre; ritkán boszorkány megy hímet keresni.",
+      "orientationDefault": {"female": "hetero"},
+      "appearance": "Bármely klánból csatlakozott nők, nincs egységes külső jegy; emberi nők.",
+      "biology": "Sperma-mágiával csak lánygyermekeket hoznak világra; fiú nem fogan.",
+      "culture": "Vezető a főboszorkány. A sperma-mágia és a terhességszabályozás alapgyakorlat. A távozók emlékét törlik; semlegesek, titkolóznak.",
+      "clothing": "Praktikus mocsári ruhák.",
+      "places": "Rejtett mocsári közösség."
+    }
+  },
+  "magic": {
+    "god": "Feran, a termékenység, vágy és testnedvek istene; nem morális, mint a természet erői.",
+    "rules": "Papi mágia érzékenység áldás vagy Feran kegyeltsége kell; a varázslatok lassan, tapasztalattal sajátíthatók el; nem kerülnek staminába; érzékenységgel erősebbek (pl. Magvarázs 150×).",
+    "spells": [
+      {"name": "Érzékváltás", "effect": "A résztvevők érzékelése összekapcsolódik; mindenki érzi a többiek tapintását, gyönyörét, hőjét; a jelenet végéig tart."},
+      {"name": "Tágító", "effect": "A nyílások tágulnak és síkosabbak; tövig vétel, knot befogadása, két hím egy nyílásban; fájdalomcsillapító, nem növeli a stamina-csökkenést."},
+      {"name": "Magvarázs", "effect": "Az ondó mennyisége ×100; szájban napokig emésztődik, végbélben napokig szivárog, hüvelyben órák alatt kifolyik; teltség, duzzadás, nehéz test."},
+      {"name": "Nedvvarázs", "effect": "Squirt ×10, intenzívebb orgazmus; a nedv messzire spriccel, a test sokáig nedves."},
+      {"name": "Knotnövelő", "effect": "A wulf knot többszörösére dagad; Tágító vagy ösztönös tágulás kell; a jelenet végéig zárt."},
+      {"name": "Emlékvarázs", "effect": "Érintéssel átéled más szexuális emlékét; csak élő, emlékező alanyon, múltbeli eseményre."}
+    ]
+  },
+
+  "spermMagic": {
+    "Ursa": "Kitartás, állóképesség, hosszan tartó gyönyör; a test eltelik, órákig tart.",
+    "Wulf": "Vad ösztön, állatiasság, feral hevület; kontrollvesztés, élesebb szaglás.",
+    "Taur": "Nyers, birtokló ösztön; több partner vagy csordadinamika.",
+    "Vulpi": "Ügyesség, játékosság, könnyedség; kreatív, alkalmazkodó.",
+    "Lio": "Dominancia, birtoklás, finom elnyújtott inger.",
+    "rules": "Nem örökölhető; friss sperma kell; néhány óráig–egy napig tart; csak boszorkány használhatja; terhességszabályozásra is."
+  },
+  "blessings": {
+    "inherit": "Alap 30%; ha az elsőszülött nem kapja meg, +10% a következő fogantatásra; mágikus körülmények növelhetik; a hordozó halálával elvész; több áldás külön dob.",
+    "list": {
+      "Hold-éhség": "Aktív nőknél. Teliholdkor vágy 10, stamina fix 7; csak 3 testnyílásba történt ejakuláció után csökken a vágy.",
+      "Dupla ejakuláció": "Aktív férfiaknál. Két orgazmus egy aktusban; az első után stamina 4, majd −1/kör.",
+      "Papi mágia érzékenység": "Mindkét nemnél; gyorsabb tanulás, erősebb varázslat.",
+      "Termékeny vér": "Öröklési esély 30% helyett 40–50%.",
+      "Tömör vér": "Egy fogantatásban több áldás is átadható, külön dobásokkal.",
+      "Bőséges mag": "Férfiaknál; ondó ×3; Magvarázzsal tovább nő.",
+      "Mell-érzékenység": "Nőknél; a mell elsődleges zóna, −1/kör, orgazmust kiválthat; hüvellyel együtt −2/kör."
+    },
+    "dormant": "Nemnek nem megfelelő áldás dormant: inaktív, de örökíthető."
+  },
+  "desire": {
+    "scale": "Vf (férfiak iránt) és Vn (nők iránt) 1–10; maximum 10.",
+    "daily": "Vf += (N/10)×Fw, Vn += (N/10)×Nw; Fw nőnél H/10, férfinál (10−H)/10; Nw fordítva.",
+    "bonuses": {"sleep": 0.2, "dayTogether": 0.2, "intenseTouch": 0.2, "erogenousGive": 0.2, "erogenousReceive": 0.3, "erogenousExtra": 0.1, "nudity": 0.1, "scent": 0.1, "orgasmHelp": 0.5},
+    "orgasmDailyCap": 1,
+    "duringSex": "A vágy nem nő, csak a staminát számoljuk."
+  },
+  "stamina": {
+    "formula": "S = K − (Vf + Vn) / 2, egészre kerekítve, 1–10 között.",
+    "warmup": "Az 1–2. kör bemelegítés: senki nem élvezhet el, nincs levonás.",
+    "deductions": "3. körtől: elsődleges zóna (pénisz, hüvely, ánusz) −1/kör zónánként; száj fogadóként −1/2 kör; egyéb adás (ujj, kéz, orális adás) −1/2 kör; passzív −1/2 kör; a csökkenések összeadódnak.",
+    "threshold": "Aki eléri az 1-et, a következő körben elélvez.",
+    "pull": "Ha valaki elélvez, és közvetlen partnere 2-es staminán van, az is elélvez; 3 felett nem.",
+    "after": "Aktív irány vágy 1-re, másik irány −2 (nem 1 alá); stamina a következő jelenetre újraszámolódik."
+  },
+  "commands": {
+    "caps": "CSUPA NAGYBETŰ: a játékos a mesélőhöz szól (OOC), nem a karaktert irányítja.",
+    "plain": "Idézőjel nélküli sima szöveg: a karakter gondolata vagy cselekvése.",
+    "quote": "Idézőjel („”): a karakter hangosan mondja.",
+    "core": "+CORE [információ] vagy CORE+ [információ]: azonnal a core tényekhez kerül.",
+    "moon": "MOON: a nap holdállása, a következő fázisok, feral napok, vágy- és staminaértékek összefoglalója."
+  },
+  "extra": "Feran nem ítélkezik; a boszorkányok emléket törölnek; minden főszereplő felnőtt. A Jégkarom a hegycsúcs jégbarlangja, a Kehely a lakóbarlang mélyén – két külön helyszín. A testnedvek, a szagok és a hő hangsúlyosak; a klánok egyenrangúak."
 }
+

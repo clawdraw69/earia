@@ -48,3 +48,8 @@ Ellenőrzés: 13/13 teszt; élő smoke: Ursa férfi alap vonzalma 1, játékos �
 
 Nyitott: a `config.json` a titkosított kulcsot tartalmazza – továbbadás előtt törölni kell; valódi API-s körpróbát a jelenet-editre nem futtattunk.
 
+
+## Kánon beépítése (2026-12-08)
+
+A `data/world.json` és `world.en.json` a teljes DOCX alapján strukturált kánonra cserélve: világtörténet, földrajz, Kehely/Jégkarom külön, holdak és feral-napok, Nagy Ölelés és Út rítus, klánkultúrák és párkapcsolati modellek, megjelenés, biológia, ruha, papi mágia hat varázslata, wulf alkímia, boszorkány sperma-mágia, hét áldás és öröklés, vágy- és stamina-képletek, parancsok (CAPS, +CORE, MOON). A prompt a világot JSON-ként kapja (24 KB). Új `tests/lore.test.mjs`: Kehely/Jégkarom, feral-napok, varázslat- és áldásszám, vonzalmi alapok, HU/EN szerkezeti egyezés. Összesen 18/18 teszt.
+
