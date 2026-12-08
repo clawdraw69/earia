@@ -1,0 +1,12 @@
+{
+  "name": "earia",
+  "version": "0.7.0",
+  "private": true,
+  "type": "module",
+  "description": "Earia – API-alapú szerepjáték",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "engines": { "node": ">=22" }
+}

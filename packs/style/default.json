@@ -1,0 +1,19 @@
+{
+    "version":  1,
+    "id":  "default",
+    "name":  "Alap",
+    "textModelDefault":  "deepseek-v4.1-flash-1017-uncensored",
+    "imageModel":  "pony-diffusion-v6",
+    "editModel":  "qwen-edit-uncensored",
+    "quality":  "score_9, score_8_up, score_7_up, source_furry, highres, sharp focus, crisp lineart, vivid colors",
+    "negative":  "score_6, score_5, score_4, blurry, low quality, jpeg artifacts, text, watermark, 3D render, chibi, orange color cast, sepia, oversaturated red",
+    "characterPose":  "full body head to toe, standing front view, head and feet visible, large white space above the head, plain white background",
+    "sizes":  {
+                  "character":  "1024x1536",
+                  "scene":  "1536x1024",
+                  "avatar":  "512x512"
+              },
+    "scenePrompt":  "detailed scene, cinematic composition, two characters",
+    "useReferences":  false,
+    "style":  "semi-realistic painting, detailed fur rendering, soft cinematic lighting, balanced neutral colors"
+}

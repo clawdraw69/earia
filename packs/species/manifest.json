@@ -1,0 +1,51 @@
+{
+    "version":  1,
+    "id":  "default",
+    "female":  "human woman, human head and face, human skin, no animal ears or tail",
+    "clothing":  {
+                     "Ursa":  "translucent silk clothes",
+                     "Wulf":  "soft leather clothes",
+                     "Taur":  "light leather clothes",
+                     "Lio":  "light breathable clothes",
+                     "Vulpi":  "simple leather and cloth",
+                     "Boszorkány":  "practical swamp clothes"
+                 },
+    "male":  {
+                 "Ursa":  "anthropomorphic bear man, bear head and muzzle, round ears, huge heavy frame, broad shoulders, thick fur, short bear tail, paw hands",
+                 "Wulf":  "anthropomorphic wolf man, wolf head and muzzle, pointed ears, tall strong frame, thick fur, bushy tail, clawed hands",
+                 "Taur":  "anthropomorphic bull man, bull head and muzzle, curved horns, thick neck, hooves, short dense hair",
+                 "Lio":  "anthropomorphic lion man, lion head and muzzle, mane, athletic frame, tufted tail",
+                 "Vulpi":  "anthropomorphic fox man, fox head and pointed ears, slender frame, bushy tail"
+             },
+    "furDefault":  {
+                       "Ursa":  "brown fur",
+                       "Wulf":  "grey fur",
+                       "Taur":  "dark brown fur",
+                       "Lio":  "tawny fur",
+                       "Vulpi":  "red-orange fur"
+                   },
+    "hairDefault":  {
+                        "Ursa":  "light hair",
+                        "Wulf":  "red hair",
+                        "Taur":  "brown hair",
+                        "Lio":  "dark hair",
+                        "Vulpi":  "brown hair",
+                        "Boszorkány":  "dark hair"
+                    },
+    "reference":  {
+                      "Ursa":  "ursa.png",
+                      "Wulf":  "wulf.png",
+                      "Taur":  "taur.png",
+                      "Lio":  "lio.png",
+                      "Vulpi":  "vulpi.png",
+                      "human":  "human.png"
+                  },
+    "anatomyMale":  {
+                        "Ursa":  "(animal penis:1.2), erect thick cylindrical penis, large heavy balls, short dense pubic fur",
+                        "Wulf":  "(canine penis:1.2), red pointed glans, swollen knot at the base, animal penis, not human",
+                        "Taur":  "(animal penis:1.2), erect thick heavy penis, large heavy balls",
+                        "Lio":  "(animal penis:1.2), erect penis, small soft fleshy spikes around the glans rim",
+                        "Vulpi":  "(animal penis:1.2), erect pointed canine penis"
+                    },
+    "anatomyFemale":  "detailed vulva, wet"
+}

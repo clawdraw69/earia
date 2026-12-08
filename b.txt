@@ -1,0 +1,49 @@
+✔ Csomagok: faji alap, nő ember, anatómia (1.4649ms)
+✔ Karakterprompt: meztelen, anatómia, póz; jelenet: két test (0.8619ms)
+✔ Beállítás: kulcs nélkül hiba, kulccsal ment (359.2641ms)
+✔ Provider: fejléc, JSON-mód visszaesés (23.4319ms)
+✖ Fordítás: minden felületi kulcs megvan (14.1908ms)
+✔ Szerver: állapot, statikus oldal, játék létrehozás, kulcs nélküli kép (211.0096ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 5
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2766.11
+
+✖ failing tests:
+
+test at tests\basic.test.mjs:58:1
+✖ Fordítás: minden felületi kulcs megvan (14.1908ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   'app.js: Nyelv',
+  +   'app.js: Folytatás',
+  +   'app.js: Összeállítás',
+  +   'app.js: Törlés',
+  +   'app.js: Fő NPC létrehozása',
+  +   'app.js: Karakteralkotás',
+  +   'app.js: A történet készül…',
+  +   'app.js: Mesélő',
+  +   'app.js: Emlékek',
+  +   'app.js: A mesélő válaszol…',
+  +   'server.mjs:  története',
+  +   'server.mjs: Új játék indul. Karakterek: ',
+  +   'server.mjs: . A játékos elképzelése: '
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///C:/Games/e/07/earia/tests/basic.test.mjs:69:9)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'app.js: Nyelv', 'app.js: Folytatás', 'app.js: Összeállítás', 'app.js: Törlés', 'app.js: Fő NPC létrehozása', 'app.js: Karakteralkotás', 'app.js: A történet készül…', 'app.js: Mesélő', 'app.js: Emlékek', 'app.js: A mesélő válaszol…', 'server.mjs:  története', 'server.mjs: Új játék indul. Karakterek: ', 'server.mjs: . A játékos elképzelése: ' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

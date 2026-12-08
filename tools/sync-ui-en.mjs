@@ -1,0 +1,14 @@
+import {promises as fs} from 'node:fs';
+const root = 'c:/games/e/07/earia/';
+const client = await fs.readFile(root + 'public/i18n.js', 'utf8');
+const block = client.slice(client.indexOf('const EN = {') + 11, client.indexOf('\n};', client.indexOf('const EN = {')));
+const entries = [...block.matchAll(/^\s{2}"((?:[^"\\]|\\.)*)": /gm)].map(m => m[1]);
+const serverFile = root + 'locales/en.mjs';
+let server = await fs.readFile(serverFile, 'utf8');
+const have = new Set([...server.matchAll(/^\s{2}"((?:[^"\\]|\\.)*)":/gm)].map(m => m[1]));
+const clientJson = {};
+for (const m of block.matchAll(/^\s{2}"((?:[^"\\]|\\.)*)": ("(?:[^"\\]|\\.)*")/gm)) clientJson[m[1]] = JSON.parse(m[2]);
+const add = entries.filter(k => !have.has(k)).map(k => '  ' + JSON.stringify(k) + ': ' + JSON.stringify(clientJson[k]));
+if (add.length) server = server.replace(/\n};/, '\n' + add.join(',\n') + '\n};');
+await fs.writeFile(serverFile, server, 'utf8');
+console.log('server szotarhoz adva', add.length);

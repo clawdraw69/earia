@@ -1,0 +1,90 @@
+// OpenUncensored API client: chat with JSON contract, images, credits.
+import {t as tr} from './i18n.mjs';
+
+const BASE='https://api.openuncensored.com/v1';
+const noJsonMode=new Set();
+
+function apiError(status){
+ const map={
+  401:tr('Hibás vagy lejárt API-kulcs.'),402:tr('Az API-kredit elfogyott.'),
+  403:tr('Az API-hozzáférés tiltott.'),404:tr('Nem található.'),
+  429:tr('Az API kérési korlátját elérted.')
+ };
+ const error=Error(map[status]||`${tr('Az API nem érhető el.')} (HTTP ${status})`);
+ error.status=status;return error;
+}
+
+async function request(path,key,{method='GET',body,timeout=120000}={}){
+ const response=await fetch(BASE+path,{
+  method,headers:{Authorization:'Bearer '+key,'Content-Type':'application/json','X-Title':'Earia'},
+  body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(timeout)
+ });
+ if(!response.ok){const error=apiError(response.status);try{error.detail=(await response.text()).slice(0,500);}catch{}throw error;}
+ return response;
+}
+
+async function json(path,key,options){return (await request(path,key,options)).json();}
+
+export async function models(){return (await json('/models','')).data||[];}
+export async function imageModels(){return (await json('/images/models','')).data||[];}
+export async function credits(key){return (await json('/credits',key)).remaining_usd;}
+
+function jsonOf(text){
+ const raw=String(text??'').trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'');
+ const attempts=[raw];
+ const start=raw.indexOf('{'),end=raw.lastIndexOf('}');
+ if(start>=0&&end>start)attempts.push(raw.slice(start,end+1));
+ for(const attempt of attempts){try{return JSON.parse(attempt.trim());}catch{}}
+ throw Error(tr('Az API nem adott feldolgozható JSON választ.'));
+}
+
+export async function chat({key,model,system,user,schema,temperature=0.85,maxTokens=8192}){
+ const host='api.openuncensored.com';
+ let tokens=maxTokens;
+ async function once(note,temp=temperature){
+  for(;;){
+   const messages=[
+    {role:'system',content:system+(note?`\nJAVÍTÁS: ${note}`:'')},
+    {role:'user',content:user+'\n\nKizárólag JSON objektumot adj. A kötelező JSON-séma: '+JSON.stringify(schema)}
+   ];
+   const body={model,messages,temperature:temp,max_tokens:tokens,stream:false,...(noJsonMode.has(host)?{}:{response_format:{type:'json_object'}})};
+   try{
+    const result=await json('/chat/completions',key,{method:'POST',body,timeout:300000});
+    return result.choices?.[0];
+   }catch(error){
+    if(error.status===400||error.status===422){
+     if(!noJsonMode.has(host)&&/response_format|json[_ ]?mode|json_object/i.test(error.detail||'')){noJsonMode.add(host);continue;}
+     if(/max_tokens|max_completion_tokens/i.test(error.detail||'')&&tokens>2048){tokens=2048;continue;}
+    }
+    throw error;
+   }
+  }
+ }
+ const first=await once();
+ try{return jsonOf(first?.message?.content);}
+ catch{
+  const retry=await once(tr('Az előző válasz hibás volt. Ugyanazt add vissza, kizárólag a séma szerinti érvényes JSON-ként.'),Math.min(temperature,0.6));
+  return jsonOf(retry?.message?.content);
+ }
+}
+
+async function imageBytes(response){
+ const result=await response.json();
+ const item=result.data?.[0];
+ if(!item?.b64_json)throw Error(tr('A kép nem készült el.'));
+ return Buffer.from(item.b64_json,'base64');
+}
+
+export async function generateImage({key,model,prompt,negative,size}){
+ return imageBytes(await request('/images/generations',key,{
+  method:'POST',timeout:300000,
+  body:{model,prompt,negative_prompt:negative,size,n:1,response_format:'b64_json'}
+ }));
+}
+
+export async function editImage({key,model,prompt,images,size,strength}){
+ return imageBytes(await request('/images/edits',key,{
+  method:'POST',timeout:300000,
+  body:{model,prompt,images:images.map(b=>'data:image/png;base64,'+b.toString('base64')),size,n:1,response_format:'b64_json',...(strength?{strength}:{})}
+ }));
+}
