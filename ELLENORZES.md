@@ -53,3 +53,7 @@ Nyitott: a `config.json` a titkosított kulcsot tartalmazza – továbbadás el�
 
 A `data/world.json` és `world.en.json` a teljes DOCX alapján strukturált kánonra cserélve: világtörténet, földrajz, Kehely/Jégkarom külön, holdak és feral-napok, Nagy Ölelés és Út rítus, klánkultúrák és párkapcsolati modellek, megjelenés, biológia, ruha, papi mágia hat varázslata, wulf alkímia, boszorkány sperma-mágia, hét áldás és öröklés, vágy- és stamina-képletek, parancsok (CAPS, +CORE, MOON). A prompt a világot JSON-ként kapja (24 KB). Új `tests/lore.test.mjs`: Kehely/Jégkarom, feral-napok, varázslat- és áldásszám, vonzalmi alapok, HU/EN szerkezeti egyezés. Összesen 18/18 teszt.
 
+
+## Kánoni mechanikák (2026-12-08)
+
+Kódba emelve: Hold-éhség (telihold környékén vágy 10, stamina 7, három leadásig nincs vágycsökkenés), Dupla ejakuláció (első orgazmus után stamina 4, nem zár le), Mell-érzékenység (a mellbimbó elsődleges zóna, összeadódik a hüvellyel), orgazmus-áthúzás (a 2 staminás, érintett partner azonnal elélvez), valamint `spells` gyűjtés (tagító, mágvarázs, nedvvarázs, kötőnövelő, emlékvarázs, feral porok wulf férfin, érzékváltás). A mechanikát a program számolja, a modell csak a leadásokat és zónákat jelenti; a kör-panel mutatja a küszöb/kész/feral állapotot és a mechanikai naplót. Új `tests/mechanics.test.mjs` (5 eset), összesen 23/23 teszt.

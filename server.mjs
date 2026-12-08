@@ -12,7 +12,7 @@ import {ImageJobs} from './images.mjs';
 import {loadRules,buildSystem} from './prompt.mjs';
 import {narratorCharacters,narratorTurn,characterAppearance} from './narrator.mjs';
 import {applyOocPlan,OOC_SYSTEM,oocSchema,isOocCorrection,directOocPlan} from './ooc.mjs';
-import {validateCharacter,calendar,advanceTime,startScene,stepScene,desiredState,seedDesire,applyDesireEvents} from './rules.mjs';
+import {validateCharacter,calendar,advanceTime,startScene,stepScene,desiredState,seedDesire,applyDesireEvents,applySceneEffects} from './rules.mjs';
 import {responseSchema} from './response-schema.mjs';
 import {applyRoundEvents} from './auto-rounds.mjs';
 import {atomicJson} from './storage.mjs';
@@ -70,6 +70,7 @@ function applyAI(g,data){
  g.lastDesire=applyDesireEvents(g,data.desireEvents);
  g.candidate=data.candidate&&typeof data.candidate.name==='string'?{name:data.candidate.name.slice(0,60),description:String(data.candidate.description??'').slice(0,2000)}:null;
  if(g.pendingEvents.length&&!g.scene.active)startScene(g);
+ if(Array.isArray(data.spells)&&data.spells.length&&g.scene.active)g.scene.pendingSpells=[...(g.scene.pendingSpells||[]),...data.spells.filter(s=>s&&s.spell)].slice(-6);
  return g;
 }
 
@@ -247,7 +248,7 @@ async function handleGame(res,route,req,url){
   }
   if(action==='scene')return send(res,200,await mutate(id,g=>{
    if(!g.started)throw Error(tr('A történet még nem indult el.'));
-   if(b.command==='start')startScene(g);else if(b.command==='end')g.scene.active=false;else stepScene(g,b.members||[]);
+   if(b.command==='start')startScene(g);else if(b.command==='end')g.scene.active=false;else{g.scene.log=[];const applied=applySceneEffects(g,[...(g.scene.pendingSpells||[]),...(Array.isArray(b.spells)?b.spells:[])]);g.scene.log=[...(g.scene.log||[]),...applied].slice(-12);g.scene.pendingSpells=[];stepScene(g,b.members||[]);}
   }));
   if(action==='undo'){
    const g=await readGame(id);let prev;try{prev=JSON.parse(await fs.readFile(path.join(gameDir(id),'undo.json'),'utf8'));}catch{throw Error(tr('Nincs visszavonható lépés.'));}Object.assign(g,prev);await writeGame(g);return send(res,200,await publicGame(g));

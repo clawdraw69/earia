@@ -297,11 +297,12 @@ function rounds() {
   const active = game.scene.active;
   dialog(t('Körök'), `<p class="muted">${t('A terhelést a zónák adják; az első két kör bemelegítés.')}</p>
     ${!active ? `<button id="r-start" class="primary">${t('Kör indítása')}</button>` : `<h3>${game.scene.round}. ${t('Kör lezárása')}</h3>
-      <div class="rounds">${game.scene.members.map(m => { const c = game.characters.find(x => x.id === m.id); return `<div class="round-row"><strong>${esc(c.name)}</strong> · S: ${m.stamina}</div>`; }).join('')}</div>
+      <div class="rounds">${game.scene.members.map(m => { const c = game.characters.find(x => x.id === m.id); return `<div class="round-row"><strong>${esc(c.name)}</strong> · S: ${m.stamina}${m.due ? ' · küszöb' : ''}${m.completed ? ' · kész' : ''}${m.feral ? ' · feral' : ''}</div>`; }).join('')}</div>
+      ${(game.scene.log || []).length ? `<p class="muted">${game.scene.log.map(esc).join(' · ')}</p>` : ''}
       <div class="actions"><button id="r-step" class="primary">${t('Kör lezárása')}</button><button id="r-end">${t('Körkövetés befejezése')}</button></div>`}`);
   const start = $('#r-start'); if (start) start.onclick = async () => { game = await api('/games/' + game.id + '/scene', { command: 'start' }); modal.close(); play(); rounds(); };
   const step = $('#r-step'); if (step) step.onclick = async () => {
-    const members = game.scene.members.map(m => { const e=(game.pendingEvents||[]).find(x=>x.characterId===m.id); return { id: m.id, contacts: (e&&e.contacts)||m.contacts||{}, directions: (e&&e.directions)||m.directions||[] }; });
+    const members = game.scene.members.map(m => { const e=(game.pendingEvents||[]).find(x=>x.characterId===m.id); return { id: m.id, contacts: (e&&e.contacts)||m.contacts||{}, directions: (e&&e.directions)||m.directions||[], ejaculations: Number(e&&e.ejaculations)||0 }; });
     try { game = await api('/games/' + game.id + '/scene', { command: 'step', members }); modal.close(); play(); } catch (e) { notify(e.message); }
   };
   const end = $('#r-end'); if (end) end.onclick = async () => { game = await api('/games/' + game.id + '/scene', { command: 'end' }); modal.close(); play(); };

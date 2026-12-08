@@ -46,6 +46,7 @@ export function startScene(game){
   const participantSexes = new Set(game.characters.map(c => c.sex));
   const hasMale = participantSexes.has('male');
   const hasFemale = participantSexes.has('female');
+  const moon = calendar(game.minutes);
   game.scene = {
     active: true,
     round: 0,
@@ -58,9 +59,14 @@ export function startScene(game){
       } else {
         relevantDesire = c.state.vn;
       }
+      const holdHunger = moon.gold >= 13 && c.blessings?.includes('Hold-éhség');
       return {
         id: c.id,
-        stamina: initialStamina(c, relevantDesire),
+        sex: c.sex,
+        stamina: holdHunger ? 7 : initialStamina(c, relevantDesire),
+        holdHunger,
+        ejaculations: 0,
+        firstOrgasm: false,
         rate: 0,
         due: false,
         completed: false,
@@ -70,26 +76,73 @@ export function startScene(game){
     })
   };
 }
+export const SPELLS=['erzekvaltas','tagito','magvarazs','nedvvarazs','knotnovelo','emlekvarazs','feral_por','vad_feral_por'];
+export function applySceneEffects(game,spells){
+ if(!game.scene?.active||!Array.isArray(spells)||!spells.length)return [];
+ game.scene.effects??={};
+ const log=[];
+ for(const s of spells.slice(0,6)){
+  const spell=String(s?.spell||'');
+  if(!SPELLS.includes(spell))continue;
+  game.scene.effects[spell]=true;
+  if(spell==='feral_por'||spell==='vad_feral_por'){
+   const c=game.characters.find(c=>c.id===s.targetId);
+   if(c&&c.clan==='Wulf'&&c.sex==='male'){
+    const m=game.scene.members.find(m=>m.id===c.id);
+    if(m)m.feral=true;
+    log.push(c.name+(spell==='vad_feral_por'?': vad-feral por hatása.':': feral por hatása.'));
+   }
+  }else log.push('Varázslat: '+spell+'.');
+ }
+ return log;
+}
 export function stepScene(game,contactsList){
  if(!game.scene.active)throw Error('Nincs aktív jelenet.');
  const members=game.scene.members;
  if(!Array.isArray(contactsList)||contactsList.length!==members.length)throw Error('Hiányzó köradatok.');
  game.scene.round++;
  const log=[];
+ const pull=(climaxer)=>{
+  for(const other of members){
+   if(other===climaxer||other.completed||other.due)continue;
+   if(other.stamina!==2)continue;
+   const shared=Object.keys(climaxer.contacts).some(k=>(other.contacts[k]||0)>0)||Object.keys(other.contacts).some(k=>(climaxer.contacts[k]||0)>0);
+   const engaged=other.directions?.includes(climaxer.sex)||climaxer.directions?.includes(other.sex);
+   if(!shared&&!engaged)continue;
+   other.due=true;
+   const oc=game.characters.find(v=>v.id===other.id);
+   log.push(oc.name+': az orgazmus magával húzza (2 stamina).');
+  }
+ };
  for(const m of members){
   const r=contactsList.find(v=>v.id===m.id);
   m.contacts=r.contacts||{};
   m.directions=r.directions||[];
+  m.ejaculations=Math.min(9,m.ejaculations+(Number(r.ejaculations)||0));
+ }
+ for(const m of members){
   if(m.completed)continue;
   if(game.scene.round<=2)continue;
   if(m.due){
-   m.completed=true;
    const c=game.characters.find(v=>v.id===m.id);
+   if(m.holdHunger&&m.ejaculations<3){
+    m.due=false;
+    log.push(c.name+': Hold-éhség – három leadás alatt a vágy 10-en marad.');
+    continue;
+   }
+   if(c.blessings?.includes('Dupla ejakuláció')&&!m.firstOrgasm){
+    m.firstOrgasm=true;m.stamina=4;m.due=false;
+    log.push(c.name+': első orgazmus, stamina vissza 4-re.');
+    pull(m);
+    continue;
+   }
+   m.completed=true;
    for(const d of ['male','female']){
     const key=d==='male'?'vf':'vn';
     c.state[key]=m.directions.includes(d)?1:Math.max(1,c.state[key]-2);
    }
    log.push(c.name+': küszöbesemény, állapot frissítve.');
+   pull(m);
    continue;
   }
   let loss=0;
