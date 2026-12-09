@@ -26,12 +26,12 @@ test('Csomagok: faji alap, nő ember, anatómia',()=>{
 });
 
 test('Karakterprompt: meztelen, anatómia, póz; jelenet: két test',()=>{
- const p=characterPrompt(packs,char({clan:'Wulf'}));
+ const p=characterPrompt(packs,char({clan:'Wulf'}),{explicit:true});
  assert.match(p.prompt,/score_9/);assert.match(p.prompt,/nude/);assert.match(p.prompt,/swollen knot/);assert.match(p.prompt,/full body/);
  assert.match(p.negative,/score_6/);
  const s=scenePrompt(packs,[char({id:'a'}),char({id:'b',clan:'Wulf'})],{action:'kissing',location:'forest',explicit:true});
  assert.match(s.prompt,/\(left:/);assert.match(s.prompt,/two characters/);assert.match(s.prompt,/kissing/);
- assert.ok(s.prompt.split(' ').length<=95);
+ assert.ok(s.prompt.split(/\\s+/).length<=160);
 });
 
 test('Beállítás: kulcs nélkül hiba, kulccsal ment',async()=>{

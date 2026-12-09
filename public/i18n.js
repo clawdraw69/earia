@@ -215,6 +215,11 @@ const EN = {
   "Előbb fejezd be a képgenerálást.": "Finish the current image first.",
   "Hibás vagy lejárt API-kulcs.": "Invalid or expired API key.",
   "Az API-hozzáférés tiltott.": "API access forbidden.",
+  "Egységes póz, teljes alak, fehér háttér. Alapból a klán ruházata látszik; meztelen csak bekapcsolva, férfinál erekcióval. Az elfogadott kép referencia és avatar lesz.": "Single pose, full body, white background. The clan clothing shows by default; nudity with erection only when enabled. The accepted image becomes the reference and avatar.",
+  "Meztelen ábrázolás": "Nude depiction",
+  "Meztelen jelenet": "Nude scene",
+  "Nem támogatott képméret.": "Unsupported image size.",
+  "A kép elkészült (tartalék modell).": "Image ready (fallback model).",
 };
 const HU = Object.keys(EN);
 export function getLanguage() {

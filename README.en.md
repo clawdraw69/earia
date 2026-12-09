@@ -23,7 +23,11 @@ Windows 10/11 x64, a browser, internet. Node is bundled. Images spend your credi
 - `saves` – your games, characters, avatars, references, images
 - `config.json` – settings and encrypted key
 
-Saves use `game.json`; characters live in their own folders. The accepted character image is the reference, the head crop the avatar.
+Saves use `game.json`; characters live in their own folders. The accepted character image is the reference, the head crop the avatar.## Image generation
+
+The look is fixed in `packs/style/default.json`: colourful furry fantasy illustration, clean outlines, cel shading. Character sheets are clothed by default (clan clothing), full body on white; the "Nude depiction" toggle switches to nudity (erection and species anatomy for males). Scenes are built from the character references with the edit model.
+
+If a Civitai checkpoint (Pony, Illustrious, SDXL) is down, the program falls back to `fallbackModel`. Every attempt is logged to `logs/image.log` (model, operation, size, reference count, error) without the key.
 
 ## Development
 

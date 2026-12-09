@@ -141,4 +141,9 @@ export default {
   " története": " story",
   "Új játék indul. Karakterek: ": "A new game starts. Characters: ",
   ". A játékos elképzelése: ": ". The player's idea: ",
+  "Egységes póz, teljes alak, fehér háttér. Alapból a klán ruházata látszik; meztelen csak bekapcsolva, férfinál erekcióval. Az elfogadott kép referencia és avatar lesz.": "Single pose, full body, white background. The clan clothing shows by default; nudity with erection only when enabled. The accepted image becomes the reference and avatar.",
+  "Meztelen ábrázolás": "Nude depiction",
+  "Meztelen jelenet": "Nude scene",
+  "Nem támogatott képméret.": "Unsupported image size.",
+  "A kép elkészült (tartalék modell).": "Image ready (fallback model).",
 };

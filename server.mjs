@@ -32,7 +32,7 @@ let packs=await loadPacks(ROOT,config);
 let key=config.apiKeyEncrypted?await revealKey(config.apiKeyEncrypted):'';
 let busy=false;
 let shuttingDown=false;
-const jobs=new ImageJobs({saves:SAVES,provider});
+const jobs=new ImageJobs({saves:SAVES,provider,logFile:path.join(ROOT,'logs','image.log')});
 
 const rulesFile=()=>path.join(ROOT,'prompts',language()==='en'?'narrator.en.md':'narrator.hu.md');
 const systemRules=()=>loadRules(rulesFile());
@@ -156,17 +156,17 @@ const server=http.createServer((req,res)=>withLanguage(req,async()=>{
    if(!ids.length)throw Error(tr('Válassz legalább egy karaktert.'));
    if(ids.length>2)throw Error(tr('Legfeljebb két karaktert válassz.'));
    const chars=ids.map(cid=>{const c=g.characters.find(c=>c.id===cid);if(!c)throw Error(tr('Nincs ilyen mentés.'));return c;});
-   let model=b.model||config.imageModel,canEdit=true;
+   let model=String(b.model||config.imageModel||''),canEdit=true;
    if(kind==='character'){
     const list=await provider.imageModels();
     const entry=list.find(m=>m.id===model);
-    if(!entry||/edit/.test(model))throw Error(tr('Ismeretlen képmodell.'));
+    if(!entry)throw Error(tr('Ismeretlen képmodell.'));
     canEdit=Boolean(entry.operations?.includes('edit'));
    }
    if(kind==='scene'&&packs.style.useReferences!==false)for(const c of chars)if(!c.visual?.referenceFile)throw Error(tr('A karakterképet előbb fogadd el.'));
    const recent=g.messages.slice(-6).map(m=>m.text).join(' ');
-   const explicit=Boolean(g.scene?.active)||SEXUAL.test(recent);
-   const job=await jobs.start({game:g,characters:chars,packs,key,kind,characterId:b.characterId,action:String(b.action??'').slice(0,1000),explicit,model,strength:Number(b.strength)||0.7,styleText:String(b.style||''),prompt:String(b.prompt||''),canEdit});
+   const explicit=typeof b.explicit==='boolean'?b.explicit:(Boolean(g.scene?.active)||SEXUAL.test(recent));
+   const job=await jobs.start({game:g,characters:chars,packs,key,kind,characterId:b.characterId,action:String(b.action??'').slice(0,1000),explicit,model,strength:Number(b.strength)||Number(packs.style.referenceStrength)||0.62,styleText:String(b.style||''),prompt:String(b.prompt||''),canEdit});
    return send(res,200,job);
   }
   if(p==='/api/images/preview'&&req.method==='GET'){
@@ -216,7 +216,8 @@ const server=http.createServer((req,res)=>withLanguage(req,async()=>{
   }
   send(res,404,{error:tr('Nem található.')});
  }catch(error){
-  send(res,error.status||400,{error:error.message||tr('Érvénytelen kérés.')});
+  send(res,error.status||400,{error:error.message||tr('Érvénytelen kérés.'), ...(process.env.EARIA_DEBUG?{stack:String(error.stack).slice(0,800)}:{})});
+  console.error('TOPDIRECT', error && error.stack || error);
  }
 }));
 
@@ -272,7 +273,7 @@ async function handleGame(res,route,req,url){
    await writeGame(g);return send(res,200,await publicGame(g));
   }
   throw Error(tr('Nem engedélyezett művelet.'));
- }catch(error){send(res,error.status||400,{error:error.message||tr('Érvénytelen kérés.')});}
+ }catch(error){console.error('HANDLER',error);send(res,error.status||400,{error:error.message||tr('Érvénytelen kérés.'), ...(process.env.EARIA_DEBUG?{stack:String(error.stack).slice(0,800)}:{})});}
 }
 
 server.listen(PORT,'127.0.0.1',()=>console.log(`Earia ${VERSION}: http://127.0.0.1:${PORT}`));

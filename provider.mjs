@@ -19,7 +19,15 @@ async function request(path,key,{method='GET',body,timeout=120000}={}){
   method,headers:{Authorization:'Bearer '+key,'Content-Type':'application/json','X-Title':'Earia'},
   body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(timeout)
  });
- if(!response.ok){const error=apiError(response.status);try{error.detail=(await response.text()).slice(0,500);}catch{}throw error;}
+ if(!response.ok){
+  const error=apiError(response.status);
+  try{
+   const text=await response.text();
+   error.detail=text.slice(0,500);
+   try{error.code=JSON.parse(text)?.error?.code||null;}catch{}
+  }catch{}
+  throw error;
+ }
  return response;
 }
 
@@ -75,16 +83,32 @@ async function imageBytes(response){
  return Buffer.from(item.b64_json,'base64');
 }
 
+// Exact size list from the API docs; anything else is rejected before spending credit.
+// HU: Az API dokumentált méretlistája; más értéket küldés előtt elutasítunk.
+export const SIZES=['auto','256x256','512x512','1024x1024','1536x1024','1024x1536','1792x1024','1024x1792'];
+// negative_prompt is only honoured on Civitai checkpoints (Pony, Illustrious, SDXL).
+// HU: A negative_prompt csak Civitai checkpointokon (Pony, Illustrious, SDXL) érvényes.
+const CIVITAI=/^(pony-|cyberrealistic|juggernaut|pornmaster|lustify|hassaku|noobai|wai-illustrious|chroma)/;
+export const canUseNegative=model=>CIVITAI.test(String(model||''));
+export function checkSize(size){if(!SIZES.includes(String(size)))throw Object.assign(Error(tr('Nem támogatott képméret.')),{code:'invalid_size'});}
+
 export async function generateImage({key,model,prompt,negative,size}){
+ checkSize(size);
  return imageBytes(await request('/images/generations',key,{
   method:'POST',timeout:300000,
-  body:{model,prompt,negative_prompt:negative,size,n:1,response_format:'b64_json'}
+  body:{model,prompt,...(negative&&canUseNegative(model)?{negative_prompt:negative}:{}),size,n:1,response_format:'b64_json'}
  }));
 }
 
-export async function editImage({key,model,prompt,images,size,strength}){
+// Editing models keep the subject; Civitai checkpoints do image to image with `strength`.
+// HU: Az edit-modellek megtartják az alanyt; a Civitai checkpointok strength-tel kép–kép módban dolgoznak.
+export async function editImage({key,model,prompt,negative,images,size,strength}){
+ checkSize(size);
+ const civitai=canUseNegative(model);
  return imageBytes(await request('/images/edits',key,{
   method:'POST',timeout:300000,
-  body:{model,prompt,images:images.map(b=>'data:image/png;base64,'+b.toString('base64')),size,n:1,response_format:'b64_json',...(strength?{strength}:{})}
+  body:{model,prompt,images:images.map(b=>'data:image/png;base64,'+b.toString('base64')),size,n:1,response_format:'b64_json',
+   ...(civitai&&negative?{negative_prompt:negative}:{}),
+   ...(civitai&&Number.isFinite(Number(strength))?{strength:Math.min(1,Math.max(0,Number(strength)))}:{})}
  }));
 }

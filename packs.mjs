@@ -31,5 +31,5 @@ export function speciesFor(packs,c){
 }
 
 export function clothingFor(packs,c){
- return c.sex==='male'?'':(packs.species.clothing[c.clan]||'simple clothes');
+ return packs.species.clothing[c.sex==='male'?c.clan:'female']||packs.species.clothing[c.clan]||'simple clothes';
 }

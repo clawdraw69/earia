@@ -25,6 +25,12 @@ Windows 10/11 x64, böngésző, internet. A Node a csomagban van. A képek a te 
 
 A mentés `game.json`, a karakterek saját mappában; az elfogadott karakterkép referencia, a fejportré avatar.
 
+## Képgenerálás
+
+A stílust a `packs/style/default.json` rögzíti: színes furry fantasy illusztráció, tiszta kontúrok, cel-shading. A karakter alapból a klán ruházatában, teljes alakban, fehér háttérrel készül; a „Meztelen ábrázolás” kapcsolóval meztelen (férfinál erekció, faji anatómia). A jelenetek a karakterreferenciákból dolgoznak az edit-modellel.
+
+A Civitai checkpointok (Pony, Illustrious, SDXL) kiesése esetén a program a `fallbackModel`-re vált. Minden próba a `logs/image.log` naplóba kerül (modell, művelet, méret, referenciaszám, hiba), kulcs nélkül.
+
 ## Fejlesztés
 
 ```bat

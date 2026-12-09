@@ -33,13 +33,15 @@ export function mountImagePanel(game, { api, notify, characterId = null, onAccep
   const character = game.characters.find(c => c.id === characterId);
 
   const head = characterId
-    ? `<div class="eyebrow">${t('Karakterkép')} · ${esc(character.name)}</div><p class="muted">${t('Egységes póz, meztelen test; férfinál erekció. Az elfogadott kép mentésre kerül, a fejportré az avatar; a jelenetek egyelőre szöveg alapján készülnek.')}</p>
+    ? `<div class="eyebrow">${t('Karakterkép')} · ${esc(character.name)}</div><p class="muted">${t('Egységes póz, teljes alak, fehér háttér. Alapból a klán ruházata látszik; meztelen csak bekapcsolva, férfinál erekcióval. Az elfogadott kép referencia és avatar lesz.')}</p>
        <label>${t('Finomítás')}<textarea data-refine maxlength="600" placeholder="${t('pl. szélesebb váll, hegek, ékszer')}"></textarea></label>
-       <label>${t('Képmodell')}<select data-model></select></label>`
+       <label>${t('Képmodell')}<select data-model></select></label>
+       <label class="check"><input type="checkbox" data-explicit>${t('Meztelen ábrázolás')}</label>`
     : `<div class="eyebrow">${t('Jelenetkép')}</div>
        <fieldset><legend>${t('Szereplők')} (max 2)</legend>${game.characters.map(c =>
          `<label class="check"><input type="checkbox" data-c value="${esc(c.id)}" ${c.visual?.referenceFile ? '' : 'disabled'}>${esc(c.name)}${c.visual?.referenceFile ? '' : ' · ' + t('nincs referenciaképe')}</label>`).join('')}</fieldset>
-       <label>${t('Mit ábrázoljon?')}<input data-action maxlength="1000"></label>`;
+       <label>${t('Mit ábrázoljon?')}<input data-action maxlength="1000"></label>
+       <label class="check"><input type="checkbox" data-explicit>${t('Meztelen jelenet')}</label>`;
 
   host.innerHTML = `${head}<div class="preview"><span>${t('Még nincs kép.')}</span></div>
     <p class="status" role="status" aria-live="polite"></p>
@@ -60,9 +62,10 @@ export function mountImagePanel(game, { api, notify, characterId = null, onAccep
   }
 
   function payload(again) {
+    const explicit = Boolean(q('[data-explicit]')?.checked);
     const base = characterId
-      ? { characterId, action: q('[data-refine]')?.value || '', model: q('[data-model]')?.value || undefined }
-      : { characterIds: [...host.querySelectorAll('[data-c]:checked')].map(e => e.value), action: q('[data-action]').value };
+      ? { characterId, action: q('[data-refine]')?.value || '', model: q('[data-model]')?.value || undefined, explicit }
+      : { characterIds: [...host.querySelectorAll('[data-c]:checked')].map(e => e.value), action: q('[data-action]').value, explicit };
     return { ...base, prompt: q('[data-prompt]').value, again };
   }
 

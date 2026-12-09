@@ -1,19 +1,23 @@
 {
-    "version":  1,
-    "id":  "default",
-    "name":  "Alap",
-    "textModelDefault":  "deepseek-v4.1-flash-1017-uncensored",
-    "imageModel":  "pony-diffusion-v6",
-    "editModel":  "qwen-edit-uncensored",
-    "quality":  "score_9, score_8_up, score_7_up, source_furry, highres, sharp focus, crisp lineart, vivid colors",
-    "negative":  "score_6, score_5, score_4, blurry, low quality, jpeg artifacts, text, watermark, 3D render, chibi, orange color cast, sepia, oversaturated red",
-    "characterPose":  "full body head to toe, standing front view, head and feet visible, large white space above the head, plain white background",
-    "sizes":  {
-                  "character":  "1024x1536",
-                  "scene":  "1536x1024",
-                  "avatar":  "512x512"
-              },
-    "scenePrompt":  "detailed scene, cinematic composition, two characters",
-    "useReferences":  false,
-    "style":  "semi-realistic painting, detailed fur rendering, soft cinematic lighting, balanced neutral colors"
+  "version": 2,
+  "id": "default",
+  "name": "Alap",
+  "textModelDefault": "deepseek-v4.1-flash-1017-uncensored",
+  "imageModel": "pony-diffusion-v6",
+  "editModel": "qwen-edit-uncensored",
+  "fallbackModel": "qwen-image-3-uncensored",
+  "quality": "score_9, score_8_up, score_7_up, source_furry, highres, absurdres, sharp focus, crisp detailed lineart",
+  "style": "colorful furry fantasy illustration, bold clean outlines, vibrant natural colors, polished cel shading, detailed anatomy, expressive face",
+  "negative": "score_6, score_5, score_4, blurry, low quality, jpeg artifacts, text, watermark, logo, 3D render, photorealistic, photo, washed out colors, gray dull colors, muddy shading, sketch, rough lines, extra limbs, extra fingers, fused bodies",
+  "characterNegative": ", cropped head, head out of frame, cropped feet, cropped hands, close-up, portrait crop, chibi",
+  "sceneNegative": ", cropped head, head out of frame, cropped feet, cropped hands",
+  "characterPose": "full body head to toe, standing front view, neutral pose, head and feet fully visible, generous white space above the head, plain white background, clean character sheet",
+  "scenePrompt": "detailed scene, two characters, cinematic composition, landscape framing",
+  "sizes": {
+    "character": "1024x1536",
+    "scene": "1536x1024",
+    "avatar": "512x512"
+  },
+  "useReferences": true,
+  "referenceStrength": 0.62
 }
