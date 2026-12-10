@@ -43,6 +43,17 @@ test('Hét teltségi fokozat külön szöveget kap, a szám is benne van', () =>
     seen.add(build[1]);
   }
   assert.equal(seen.size, 7);
+test('Faji fallosz leírás a faj szerint, csak meztelen módban', () => {
+  const expect = { Ursa: /cylindrical bear penis/i, Wulf: /swollen knot at the base/i, Taur: /thick solid bull penis/i, Lio: /fleshy spikes around the glans rim/i, Vulpi: /narrow tapered shaft/i };
+  for (const [clan, re] of Object.entries(expect)) {
+    const nude = characterPrompt(packs, male(clan), { explicit: true }).prompt;
+    assert.match(nude, re, clan);
+    assert.match(nude, /animal penis|canine penis/, clan);
+    const clothed = characterPrompt(packs, male(clan)).prompt;
+    assert.doesNotMatch(clothed, /penis/i, clan);
+  }
+});
+
 test('Közös jelenet-negatív: azonos alkatnál marad, ellentétesnél kimarad', () => {
   const neg = scenePrompt(packs, [male('Ursa', { stats: [7, 4, 4, 1, 1, 1, 1] }), male('Wulf', { stats: [7, 4, 4, 1, 1, 1, 1] })], { explicit: false }).negative;
   assert.match(neg, /slim/);

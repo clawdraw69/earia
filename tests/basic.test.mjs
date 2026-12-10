@@ -18,7 +18,7 @@ const char=(over={})=>({id:'11111111-1111-4111-8111-111111111111',name:'A',age:3
 
 test('Csomagok: faji alap, nő ember, anatómia',()=>{
  assert.match(speciesFor(packs,char()).base,/bear head/);
- assert.match(speciesFor(packs,char()).anatomy,/cylindrical penis/);
+ assert.match(speciesFor(packs,char()).anatomy,/cylindrical bear penis/);
  const female=speciesFor(packs,char({sex:'female'}));
  assert.match(female.base,/human woman/);
  assert.match(female.anatomy,/vulva/);
