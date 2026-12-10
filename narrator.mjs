@@ -15,7 +15,7 @@ export function narratorCharacter(c,playerId){
  };
  const desireDescriptions = {
    1: tr('teljesen kielégült, mély nyugalom'),
-   2: 'semleges, nyugodt',
+   2: tr('semleges, nyugodt'),
    3: tr('normál vágy'),
    4: tr('fokozott vágy'),
    5: tr('erős vágy'),
@@ -40,12 +40,12 @@ const rs=ranges(c.clan,c.sex);
  }));
  return {
   id:c.id,name:c.name,role:c.id===playerId?tr('játékoskarakter, hozzá beszélj második személyben'):tr('fő NPC'),age:c.age,clan:c.clan,sex:c.sex,
-  appearance:{form:c.sex==='female'?tr('emberi nő, állati jegyek nélkül'):`${tr("antropomorf ")}${tr(species[c.clan])??'ismeretlen faj'}${tr(", emberi értelemmel")}`,build:attributes[tr('Teltség')].meaning,authorDescription:c.description||tr('Nincs külön megadva.'),unknown:tr('A nem rögzített egyedi jegyek (például szemszín, bundaszín, hegek, frizura) ismeretlenek. Nem szabad kitalálni őket. A teltség nem az izomzat mértéke.')},
+  appearance:{form:c.sex==='female'?tr('emberi nő, állati jegyek nélkül'):`${tr("antropomorf ")}${tr(species[c.clan])??tr('ismeretlen faj')}${tr(", emberi értelemmel")}`,build:attributes[tr('Teltség')].meaning,authorDescription:c.description||tr('Nincs külön megadva.'),unknown:tr('A nem rögzített egyedi jegyek (például szemszín, bundaszín, hegek, frizura) ismeretlenek. Nem szabad kitalálni őket. A teltség nem az izomzat mértéke.')},
   appearanceOverrideRule:tr('Az appearanceFacts és knowledgeFacts későbbi szerzői javítás: felülírja a régebbi authorDescription ellentétes részleteit.'),appearanceFacts:c.appearanceFacts||{},knowledgeFacts:c.knowledgeFacts||[],relationshipNotes:c.relationshipNotes||'',attributes,orientation:c.orientation,blessings:c.blessings,
   state: {
     ...c.state,
-    vfDescription: desireDescriptions[Math.round(vf)] || 'ismeretlen',
-    vnDescription: desireDescriptions[Math.round(vn)] || 'ismeretlen',
+    vfDescription: desireDescriptions[Math.max(1, Math.min(7, Math.round(vf)))] || tr('ismeretlen'),
+    vnDescription: desireDescriptions[Math.max(1, Math.min(7, Math.round(vn)))] || tr('ismeretlen'),
     arousal: arousalLabel(Math.max(vf, vn)),
     activeSeeking,
     seekingDirection

@@ -12,7 +12,7 @@ import {ImageJobs} from './images.mjs';
 import {loadRules,buildSystem} from './prompt.mjs';
 import {narratorCharacters,narratorTurn,characterAppearance} from './narrator.mjs';
 import {applyOocPlan,OOC_SYSTEM,oocSchema,isOocCorrection,directOocPlan} from './ooc.mjs';
-import {validateCharacter,calendar,advanceTime,startScene,stepScene,desiredState,seedDesire,applyDesireEvents,applySceneEffects} from './rules.mjs';
+import {validateCharacter,calendar,advanceTime,startScene,stepScene,desiredState,seedDesire,applyDesireEvents,applySceneEffects,initialStamina} from './rules.mjs';
 import {responseSchema} from './response-schema.mjs';
 import {applyRoundEvents} from './auto-rounds.mjs';
 import {atomicJson} from './storage.mjs';
@@ -66,10 +66,11 @@ function applyAI(g,data){
  if(memory)g.memories=[...g.memories,memory.slice(0,2000)].slice(-200);
  g.privateStory??={};g.privateStory.updates??=[];
  if(typeof data.privateUpdate==='string'&&data.privateUpdate.trim())g.privateStory.updates=[...g.privateStory.updates,data.privateUpdate.slice(0,4000)].slice(-12);
- g.pendingEvents=Array.isArray(data.events)?data.events.filter(e=>e&&e.contacts).slice(0,12):[];
+ const hasActiveContacts=e=>e&&e.contacts&&typeof e.contacts==='object'&&Object.values(e.contacts).some(v=>Number(v)>0);
+ g.pendingEvents=Array.isArray(data.events)?data.events.filter(e=>hasActiveContacts(e)||Number(e?.ejaculations)>0).slice(0,12):[];
  g.lastDesire=applyDesireEvents(g,data.desireEvents);
  g.candidate=data.candidate&&typeof data.candidate.name==='string'?{name:data.candidate.name.slice(0,60),description:String(data.candidate.description??'').slice(0,2000)}:null;
- if(g.pendingEvents.length&&!g.scene.active)startScene(g);
+ if(g.pendingEvents.some(hasActiveContacts)&&!g.scene.active)startScene(g);
  if(Array.isArray(data.spells)&&data.spells.length&&g.scene.active)g.scene.pendingSpells=[...(g.scene.pendingSpells||[]),...data.spells.filter(s=>s&&s.spell)].slice(-6);
  return g;
 }
@@ -107,7 +108,8 @@ const server=http.createServer((req,res)=>withLanguage(req,async()=>{
    const b=await body(req);const testKey=String(b.apiKey??'').trim()||key;
    if(!testKey)throw Error(tr('Hiányzó API-kulcs.'));
    const balance=await provider.credits(testKey);const list=await provider.models();
-   if(b.textModel&&!list.some(m=>m.id===b.textModel))throw Error(tr('Ismeretlen képmodell.'));
+   if(b.textModel&&!list.some(m=>m.id===b.textModel))throw Error(tr('Ismeretlen szövegmodell.'));
+   if(b.imageModel){const imgs=await provider.imageModels();if(!imgs.some(m=>m.id===b.imageModel))throw Error(tr('Ismeretlen képmodell.'));}
    return send(res,200,{ok:true,balance});
   }
   if(p==='/api/setup'&&req.method==='POST'){
@@ -124,13 +126,13 @@ const server=http.createServer((req,res)=>withLanguage(req,async()=>{
   if(p==='/api/credits')return send(res,200,{balance:key?await provider.credits(key):null});
   if(p==='/api/catalog'){
    const texts=(await provider.models()).filter(m=>m.id).slice(0,300).map(m=>({id:m.id,name:m.name||m.id}));
-   const images=(await provider.imageModels()).map(m=>({id:m.id,name:m.name||m.id,price:m.price_per_image_usd}));
-   return send(res,200,{texts,images,defaults:{text:DEFAULTS.textModel,image:DEFAULTS.imageModel,edit:DEFAULTS.editModel}});
+   const images=(await provider.imageModels()).map(m=>({id:m.id,name:m.name||m.id,price:m.price_per_image_usd,operations:m.operations||[],editMode:m.edit_mode||null}));
+   return send(res,200,{texts,images,defaults:{text:DEFAULTS.textModel,image:DEFAULTS.imageModel,edit:DEFAULTS.editModel},current:{text:config.textModel,image:config.imageModel,edit:config.editModel}});
   }
 
   if(p==='/api/games'&&req.method==='GET'){
    const items=[];
-   for(const id of await fs.readdir(SAVES)){try{const g=await readGame(id);const player=g.characters.find(c=>c.id===g.playerId);items.push({id:g.id,title:g.title,player:player?.name||'',updatedAt:g.updatedAt,location:g.location,started:g.started,avatarUrl:`/avatar/${g.id}/${player.id}`});}catch{}}
+   for(const id of await fs.readdir(SAVES)){try{const g=await readGame(id);const player=g.characters.find(c=>c.id===g.playerId);items.push({id:g.id,title:g.title,player:player?.name||'',updatedAt:g.updatedAt,location:g.location,started:g.started,avatarUrl:player?`/avatar/${g.id}/${player.id}`:null});}catch{}}
    return send(res,200,items.sort((a,b)=>String(b.updatedAt).localeCompare(String(a.updatedAt))));
   }
   if(p==='/api/games'&&req.method==='POST'){
@@ -156,17 +158,25 @@ const server=http.createServer((req,res)=>withLanguage(req,async()=>{
    if(!ids.length)throw Error(tr('Válassz legalább egy karaktert.'));
    if(ids.length>2)throw Error(tr('Legfeljebb két karaktert válassz.'));
    const chars=ids.map(cid=>{const c=g.characters.find(c=>c.id===cid);if(!c)throw Error(tr('Nincs ilyen mentés.'));return c;});
-   let model=String(b.model||config.imageModel||''),canEdit=true;
+   let model=String(b.model||''),canEdit=true;
    if(kind==='character'){
     const list=await provider.imageModels();
+    if(!model){
+     const cfgEntry=list.find(m=>m.id===config.imageModel);
+     const useEditDefault=packs.style.useReferences!==false&&config.editModel&&(!cfgEntry||!cfgEntry.operations?.includes('edit'));
+     model=useEditDefault?config.editModel:(config.imageModel||packs.style.imageModel||'');
+    }
     const entry=list.find(m=>m.id===model);
     if(!entry)throw Error(tr('Ismeretlen képmodell.'));
     canEdit=Boolean(entry.operations?.includes('edit'));
+   }else{
+    model=model||config.imageModel||packs.style.imageModel||'';
    }
-   if(kind==='scene'&&packs.style.useReferences!==false)for(const c of chars)if(!c.visual?.referenceFile)throw Error(tr('A karakterképet előbb fogadd el.'));
+   const runtimePacks={...packs,style:{...packs.style,imageModel:config.imageModel||packs.style.imageModel,editModel:config.editModel||packs.style.editModel}};
+   if(kind==='scene'&&runtimePacks.style.useReferences!==false)for(const c of chars)if(!c.visual?.referenceFile)throw Error(tr('A karakterképet előbb fogadd el.'));
    const recent=g.messages.slice(-6).map(m=>m.text).join(' ');
    const explicit=typeof b.explicit==='boolean'?b.explicit:(Boolean(g.scene?.active)||SEXUAL.test(recent));
-   const job=await jobs.start({game:g,characters:chars,packs,key,kind,characterId:b.characterId,action:String(b.action??'').slice(0,1000),explicit,model,strength:Number(b.strength)||Number(packs.style.referenceStrength)||0.62,styleText:String(b.style||''),prompt:String(b.prompt||''),canEdit});
+   const job=await jobs.start({game:g,characters:chars,packs:runtimePacks,key,kind,characterId:b.characterId,action:String(b.action??'').slice(0,1000),explicit,model,strength:Number(b.strength)||Number(runtimePacks.style.referenceStrength)||0.62,styleText:String(b.style||''),prompt:String(b.prompt||''),canEdit,textModel:config.textModel});
    return send(res,200,job);
   }
   if(p==='/api/images/preview'&&req.method==='GET'){
@@ -183,7 +193,7 @@ const server=http.createServer((req,res)=>withLanguage(req,async()=>{
     res.writeHead(200,{'Content-Type':'image/png'});return res.end(bytes);
    }
    const b=await body(req);const job=jobs.jobs.get(id);
-   if(!job||job.phase!=='done'||!job.buffer)throw Error(tr('Nincs elfogadható előnézet.'));
+   if(!job||job.phase!=='done'||!job.buffer||(b.jobId&&job.id!==b.jobId))throw Error(tr('Nincs elfogadható előnézet.'));
    if(job.kind==='character'){
     const g=await readGame(id),c=g.characters.find(c=>c.id===job.options.characterId);if(!c)throw Error(tr('Nincs ilyen mentés.'));
     const jpeg=Buffer.from(String(b.jpeg??''),'base64');if(jpeg.length>2_000_000||jpeg[0]!==255||jpeg[1]!==216)throw Error(tr('Érvénytelen kérés.'));
@@ -216,7 +226,7 @@ const server=http.createServer((req,res)=>withLanguage(req,async()=>{
   }
   send(res,404,{error:tr('Nem található.')});
  }catch(error){
-  send(res,error.status||400,{error:error.message||tr('Érvénytelen kérés.'), ...(process.env.EARIA_DEBUG?{stack:String(error.stack).slice(0,800)}:{})});
+  send(res,error.status||400,{error:tr(error.message)||tr('Érvénytelen kérés.'), ...(process.env.EARIA_DEBUG?{stack:String(error.stack).slice(0,800)}:{})});
   console.error('TOPDIRECT', error && error.stack || error);
  }
 }));
@@ -238,30 +248,48 @@ async function handleGame(res,route,req,url){
   if(action==='character')return send(res,200,await mutate(id,g=>{const validated=validateCharacter(b.character);const c={...validated,id:randomUUID(),state:seedDesire(validated,b.character?.desire)};g.characters.push(c);g.candidate=null;}));
   if(action==='setup'){
    return send(res,200,await mutate(id,async g=>{
-    if(g.started)throw Error(tr('A történet még nem indult el.'));
+    if(g.started)throw Error(tr('A történet már elindult.'));
     g.setup={location:String(b.location??'').slice(0,300),relationships:String(b.relationships??'').slice(0,4000),idea:String(b.idea??'').slice(0,4000)};
     const data=await infer(`${tr('Új játék indul. Karakterek: ')}${JSON.stringify(narratorCharacters(g))}${tr('. A játékos elképzelése: ')}${JSON.stringify(g.setup)}${tr('. Előbb készíts titkos történetvázlatot privatePlan objektumban, és add vissza az initialStates listát minden karakterhez. Kezdőnap 1.1.1., kettős telihold, feral nincs, az idő még ne lépjen.')}`,responseSchema(g,true),{temperature:0.7});
     if(!data.privatePlan||!Array.isArray(data.initialStates))throw Error(tr('Érvénytelen kérés.'));
     g.privateStory={plan:data.privatePlan,updates:[]};
-    for(const c of g.characters){const s=data.initialStates.find(s=>s.id===c.id);if(s)c.state=desiredState(c,Math.max(Number(s.vf)||1,Number(s.vn)||1));}
+    for(const c of g.characters){const s=data.initialStates.find(s=>s.id===c.id);if(s){const o=Number(c.orientation)||1;c.state=(o<=1||o>=7)?desiredState(c,Math.max(Number(s.vf)||1,Number(s.vn)||1)):seedDesire(c,s);}}
     data.elapsedMinutes=0;applyAI(g,data);g.started=true;
    }));
   }
   if(action==='scene')return send(res,200,await mutate(id,g=>{
    if(!g.started)throw Error(tr('A történet még nem indult el.'));
-   if(b.command==='start')startScene(g);else if(b.command==='end')g.scene.active=false;else{g.scene.log=[];const applied=applySceneEffects(g,[...(g.scene.pendingSpells||[]),...(Array.isArray(b.spells)?b.spells:[])]);g.scene.log=[...(g.scene.log||[]),...applied].slice(-12);g.scene.pendingSpells=[];stepScene(g,b.members||[]);}
+   if(b.command==='start')startScene(g);
+   else if(b.command==='end'){g.scene.active=false;g.pendingEvents=[];}
+   else{const applied=applySceneEffects(g,[...(g.scene.pendingSpells||[]),...(Array.isArray(b.spells)?b.spells:[])]);g.scene.pendingSpells=[];const stepLog=stepScene(g,b.members||[]);g.scene.log=[...applied,...stepLog].slice(-12);g.pendingEvents=[];}
   }));
   if(action==='undo'){
-   const g=await readGame(id);let prev;try{prev=JSON.parse(await fs.readFile(path.join(gameDir(id),'undo.json'),'utf8'));}catch{throw Error(tr('Nincs visszavonható lépés.'));}Object.assign(g,prev);await writeGame(g);return send(res,200,await publicGame(g));
+   const g=await readGame(id);const undoFile=path.join(gameDir(id),'undo.json');let prev;try{prev=JSON.parse(await fs.readFile(undoFile,'utf8'));}catch{throw Error(tr('Nincs visszavonható lépés.'));}Object.assign(g,prev);await writeGame(g);await fs.rm(undoFile,{force:true}).catch(()=>{});return send(res,200,await publicGame(g));
   }
   if(action==='chat'){
    const g=await readGame(id);
    if(!g.started)throw Error(tr('A történet még nem indult el.'));
    const text=String(b.text??'').trim().slice(0,6000);if(!text)throw Error(tr('Üres üzenet.'));
-   await fs.writeFile(path.join(gameDir(id),'undo.json'),JSON.stringify(g));
-   const ooc=Boolean(b.ooc);
+   const prevSnapshot=JSON.stringify(g);
+   const coreMatch=text.match(/^(?:\+CORE|CORE\+)\s+(.+)$/i);
+   const isMoon=/^MOON$/i.test(text);
+   const ooc=Boolean(b.ooc)||Boolean(coreMatch)||isMoon;
    g.messages.push({id:randomUUID(),speaker:ooc?'ooc':g.playerId,...(ooc?{source:'ooc-admin'}:{}),text});
-   if(ooc&&(directOocPlan(g,text)||isOocCorrection(text))){
+   if(coreMatch){
+    const fact=coreMatch[1].trim().slice(0,500);
+    g.coreFacts=[...(g.coreFacts||[]),fact].slice(-50);
+    g.messages.push({id:randomUUID(),speaker:'ooc',source:'ooc-answer',text:tr('Core tény rögzítve: ')+fact});
+   }else if(isMoon){
+    const cal=calendar(g.minutes);
+    const phase=cal.doubleFull?tr('Arany felülírja a Kéket'):cal.feral?tr('Vörös hold'):`${tr('következő feral nap: ')}${cal.nextFeral}.`;
+    const chars=g.characters.map(c=>{
+     const m=g.scene?.active?g.scene.members.find(x=>x.id===c.id):null;
+     const s=m?m.stamina:initialStamina(c,Math.max(c.state?.vf||1,c.state?.vn||1));
+     return `${c.name}: Vf=${c.state?.vf??1}, Vn=${c.state?.vn??1}, S=${s}`;
+    }).join(' | ');
+    const summary=`${cal.year}. ${tr('év')} ${cal.month}. ${tr('hónap')} ${cal.day}. ${tr('nap')} ${String(cal.hour).padStart(2,'0')}:${String(cal.minute).padStart(2,'0')} · ${tr('Arany')}: ${cal.gold.toFixed(1)}, ${tr('Kék')}: ${cal.blue.toFixed(1)} (${phase})\n${chars}`;
+    g.messages.push({id:randomUUID(),speaker:'ooc',source:'ooc-answer',text:summary});
+   }else if(ooc&&(directOocPlan(g,text)||isOocCorrection(text))){
     const plan=directOocPlan(g,text)||await infer(JSON.stringify({instruction:text,characters:narratorCharacters(g),setup:g.setup,summary:g.summary,memories:g.memories,canon:g.adminState?.canon||[],recent:g.messages.slice(-12)}),oocSchema(g),{temperature:0.2,systemText:OOC_SYSTEM});
     const applied=applyOocPlan(g,text,plan);Object.assign(g,applied.game);
     g.messages.push({id:randomUUID(),speaker:'ooc',source:'ooc-answer',text:applied.changes.join(' ')});
@@ -270,10 +298,11 @@ async function handleGame(res,route,req,url){
     if(turn.appearanceOnly)g.messages.push({id:randomUUID(),speaker:'narrator',source:'character-sheet',text:characterAppearance(g,turn.appearanceRequest,turn.detailed)});
     else{const data=await infer(turn.prompt,responseSchema(g,false),{temperature:0.85});applyAI(g,data);}
    }
+   await fs.writeFile(path.join(gameDir(id),'undo.json'),prevSnapshot);
    await writeGame(g);return send(res,200,await publicGame(g));
   }
   throw Error(tr('Nem engedélyezett művelet.'));
- }catch(error){console.error('HANDLER',error);send(res,error.status||400,{error:error.message||tr('Érvénytelen kérés.'), ...(process.env.EARIA_DEBUG?{stack:String(error.stack).slice(0,800)}:{})});}
+ }catch(error){console.error('HANDLER',error);send(res,error.status||400,{error:tr(error.message)||tr('Érvénytelen kérés.'), ...(process.env.EARIA_DEBUG?{stack:String(error.stack).slice(0,800)}:{})});}
 }
 
 server.listen(PORT,'127.0.0.1',()=>console.log(`Earia ${VERSION}: http://127.0.0.1:${PORT}`));

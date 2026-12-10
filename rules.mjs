@@ -13,7 +13,7 @@ export function validateCharacter(raw){if(!raw||typeof raw!=='object')throw Erro
  return {name,age,clan:raw.clan,sex:raw.sex,stats:[...raw.stats],blessings,orientation,description:String(raw.description??'').slice(0,4000),unspent:10-spent,primaryZones};}
 export function calendar(minutes){const t=minutes/1440,absolute=Math.floor(t),day=absolute%28+1;return {year:Math.floor(absolute/336)+1,month:Math.floor(absolute/28)%12+1,day,hour:Math.floor(minutes%1440/60),minute:Math.floor(minutes%60),gold:14*Math.cos(2*Math.PI*t/28),blue:14*Math.cos(2*Math.PI*t/7),goldAngle:t/28*360,blueAngle:t/7*360,feral:[8,15,22].includes(day),nextFeral:([8,15,22].find(v=>v>day)??36),doubleFull:day===1};}
 export function initialStamina(c, dominantDesire) {
-  const effectiveDesire = Math.min(7, dominantDesire);
+  const effectiveDesire = Math.min(7, Number(dominantDesire) || 1);
   return Math.max(3, Math.floor(c.stats[5] - (effectiveDesire / 3)));
 }
 export function orientationWeights(c){
@@ -28,13 +28,14 @@ export function desiredState(c,heat=1){
  if(toMen>toWomen)return {vf:h,vn:Math.max(1,Math.round(1+(h-1)*toWomen))};
  return {vf:Math.max(1,Math.round(1+(h-1)*toMen)),vn:h};
 }export function seedDesire(c,d={}){
+ const src=d||{};
  const clamp=v=>Math.max(1,Math.min(7,Math.round(Number(v)||1)));
  const o=Number(c.orientation)||1;
  if(o<=1||o>=7){
   const {toMen}=orientationWeights(c);
-  return desiredState(c,toMen>=0.5?clamp(d.vf):clamp(d.vn));
+  return desiredState(c,toMen>=0.5?clamp(src.vf):clamp(src.vn));
  }
- return {vf:clamp(d.vf),vn:clamp(d.vn)};
+ return {vf:clamp(src.vf),vn:clamp(src.vn)};
 }
 
 export function advanceTime(game,minutes){if(!Number.isFinite(minutes)||minutes<0||minutes>10080)throw Error('Érvénytelen időlépés.');const old=game.minutes;game.minutes+=Math.round(minutes);const days=Math.floor(game.minutes/1440)-Math.floor(old/1440);if(days>0&&!game.scene.active)for(const c of game.characters){const female=c.sex==='female';const w=(c.orientation-1)/6;const maleWeight=female?w:1-w;const delta=c.stats[6]/10*days;c.state.vf=Math.min(7,Math.round((c.state.vf+delta*maleWeight)*100)/100);c.state.vn=Math.min(7,Math.round((c.state.vn+delta*(1-maleWeight))*100)/100);}}
@@ -116,25 +117,26 @@ export function stepScene(game,contactsList){
  };
  for(const m of members){
   const r=contactsList.find(v=>v.id===m.id);
+  if(!r)throw Error('Hiányzó köradatok.');
   m.contacts=r.contacts||{};
   m.directions=r.directions||[];
   m.ejaculations=Math.min(9,m.ejaculations+(Number(r.ejaculations)||0));
  }
- for(const m of members){
-  if(m.completed)continue;
-  if(game.scene.round<=2)continue;
-  if(m.due){
+ if(game.scene.round>2){
+  const processed=new Set();
+  const processDue=m=>{
+   processed.add(m.id);
    const c=game.characters.find(v=>v.id===m.id);
    if(m.holdHunger&&m.ejaculations<3){
     m.due=false;
     log.push(c.name+': Hold-éhség – három leadás alatt a vágy 10-en marad.');
-    continue;
+    return;
    }
    if(c.blessings?.includes('Dupla ejakuláció')&&!m.firstOrgasm){
     m.firstOrgasm=true;m.stamina=4;m.due=false;
     log.push(c.name+': első orgazmus, stamina vissza 4-re.');
     pull(m);
-    continue;
+    return;
    }
    m.completed=true;
    for(const d of ['male','female']){
@@ -143,25 +145,29 @@ export function stepScene(game,contactsList){
    }
    log.push(c.name+': küszöbesemény, állapot frissítve.');
    pull(m);
-   continue;
-  }
-  let loss=0;
-  const character=game.characters.find(v=>v.id===m.id);
-  for(const [type,count] of Object.entries(m.contacts)){
-   const c=Number(count)||0;
-   if(c<=0)continue;
-   // If the zone is the character's primary genital zone (receiving partner), subtract 1.
+  };
+  let nextDue;
+  while((nextDue=members.find(m=>!m.completed&&m.due&&!processed.has(m.id))))processDue(nextDue);
+  for(const m of members){
+   if(m.completed||processed.has(m.id))continue;
+   let loss=0;
+   const character=game.characters.find(v=>v.id===m.id);
+   for(const [type,count] of Object.entries(m.contacts)){
+    const c=Number(count)||0;
+    if(c<=0)continue;
+    // If the zone is the character's primary genital zone (receiving partner), subtract 1.
 // HU: Ha a zóna a karakter elsődleges nemi szerve (fogadó fél), -1.
-   // Otherwise (giving partner, e.g. giving oral), subtract 0.5.
+    // Otherwise (giving partner, e.g. giving oral), subtract 0.5.
 // HU: Ha nem (adó fél, pl. orális adás), -0.5.
-   if(character.primaryZones?.includes(type)){
-     loss+=1;
-   } else {
-     loss+=0.5;
+    if(character.primaryZones?.includes(type)){
+      loss+=1;
+    } else {
+      loss+=0.5;
+    }
    }
+   m.stamina=Math.max(1,m.stamina-loss);
+   if(m.stamina<=1&&loss>0)m.due=true;
   }
-  m.stamina=Math.max(1,m.stamina-loss);
-  if(m.stamina<=1&&loss>0)m.due=true;
  }
  return log;
 }

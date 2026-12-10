@@ -6,7 +6,7 @@ import {t as tr} from './i18n.mjs';
 export const DEFAULTS={
  language:'en',apiKeyEncrypted:'',
  textModel:'deepseek-v4.1-flash-1017-uncensored',
- imageModel:'pony-diffusion-v6',editModel:'qwen-edit-uncensored',
+ imageModel:'qwen-image-3-uncensored',editModel:'qwen-edit-uncensored',
  stylePack:'default',speciesPack:'default'
 };
 

@@ -3,7 +3,7 @@ import {randomUUID} from 'node:crypto';
 export const normalize=s=>String(s).normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
 const aliases=c=>[normalize(c.name.split('·')[0].trim())];
 export function mentionedCharacters(game,text){const q=normalize(text);return game.characters.filter(c=>aliases(c).some(name=>new RegExp('\\b'+name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?:nak|nek|ot|et|at|t|rol|tol|val|vel|re|ra|ban|ben)?\\b').test(q)));}
-export function isOocCorrection(text){const q=normalize(text);return /\b(?:legyen|mostantol|javits\w*|korrigal\w*|helyesbit\w*|modosits\w*|ird at|teves\w*|hibas\w*|valojaban|nem ismeri|nem talalkozott|torold\w*|felejtsd el)\b/.test(q);}
+export function isOocCorrection(text){const q=normalize(text);return /\b(?:legyen|mostantol|javits\w*|korrigal\w*|helyesbit\w*|modosits\w*|ird at|teves\w*|hibas\w*|valojaban|nem ismeri|nem talalkozott|torold\w*|felejtsd el|should be|from now on|fix|correct|change|modify|rewrite|wrong|actually|does not know|doesn't know|hasn't met|delete|forget)\b/.test(q);}
 const emptyPlan=()=>({clarification:'',characterEdits:[],knowledgeEdits:[],canon:[],summary:null,memories:null,privateStoryJson:null,location:null,minutes:null});
 export function directOocPlan(game,text){
  if(/\?|\b(?:milyen|mennyi|vajon)\b/.test(normalize(text)))return null;
@@ -59,7 +59,7 @@ export function applyOocPlan(original,text,plan){
   else if(edit.field==='relationshipNotes'){c.relationshipNotes=value;cleanup(c,['barat','rokon','ismer','talalk','kapcsolat']);changes.push(c.name+tr(' kapcsolati adatai frissítve.'));canonical.push({key,text:c.name+': '+value});}
   else if(edit.field==='name'){if(value.length>60)throw Error(tr('Túl hosszú név.'));c.name=value;changes.push(tr('Karakternév módosítva: ')+value);canonical.push({key,text:'A karakter neve: '+value});}
   else if(edit.field==='age'){const age=Number(value);if(!Number.isInteger(age)||age<18||age>200)throw Error(tr('Érvénytelen felnőtt életkor.'));c.age=age;changes.push(`${c.name}${tr(" életkora: ")}${age}.`);canonical.push({key,text:`${c.name} ${age}${tr(" éves.")}`});}
-  else if(edit.field==='stats'){const stats=JSON.parse(value);if(!Array.isArray(stats)||stats.length!==7||stats.some(v=>!Number.isInteger(v)||v<1||v>7))throw Error(tr('Hét darab 1–7 közötti egész tulajdonságérték kell.'));c.stats=stats;c.unspent=0;changes.push(c.name+tr(' tulajdonságértékei módosítva (OOC).'));canonical.push({key,text:c.name+tr(' tulajdonságértékei: ')+value});}
+  else if(edit.field==='stats'){let stats;try{stats=JSON.parse(value);}catch{throw Error(tr('Hét darab 1–7 közötti egész tulajdonságérték kell.'));}if(!Array.isArray(stats)||stats.length!==7||stats.some(v=>!Number.isInteger(v)||v<1||v>7))throw Error(tr('Hét darab 1–7 közötti egész tulajdonságérték kell.'));c.stats=stats;c.unspent=0;changes.push(c.name+tr(' tulajdonságértékei módosítva (OOC).'));canonical.push({key,text:c.name+tr(' tulajdonságértékei: ')+value});}
   else throw Error(tr('Nem támogatott OOC-karaktermező.'));
  }
  for(const edit of plan.knowledgeEdits){
@@ -74,7 +74,7 @@ export function applyOocPlan(original,text,plan){
  for(const fact of plan.canon){canonical.push({key:checkedText(fact.key,120),text:checkedText(fact.text)});changes.push(tr('Tartós szerzői tény: ')+fact.text);}
  if(plan.summary!==null){next.summary=typeof plan.summary==='string'&&plan.summary.length<=4000?plan.summary.trim():checkedText(plan.summary);changes.push(tr('Történeti összefoglaló javítva.'));}
  if(plan.memories!==null){if(!Array.isArray(plan.memories)||plan.memories.length>200)throw Error(tr('Hibás emléklista.'));next.memories=plan.memories.map(x=>checkedText(x));changes.push(tr('Aktív emléklista javítva.'));}
- if(plan.privateStoryJson!==null){const parsed=JSON.parse(checkedText(plan.privateStoryJson,20000));if(!parsed||Array.isArray(parsed)||typeof parsed!=='object')throw Error(tr('Hibás háttértörténet.'));next.privateStory=parsed;changes.push(tr('Privát történetterv javítva.'));}
+ if(plan.privateStoryJson!==null){let parsed;try{parsed=JSON.parse(checkedText(plan.privateStoryJson,20000));}catch{throw Error(tr('Hibás háttértörténet.'));}if(!parsed||Array.isArray(parsed)||typeof parsed!=='object')throw Error(tr('Hibás háttértörténet.'));next.privateStory=parsed;changes.push(tr('Privát történetterv javítva.'));}
  if(plan.location!==null){next.location=checkedText(plan.location,120);changes.push(tr('Helyszín: ')+next.location);}
  if(plan.minutes!==null){if(!Number.isInteger(plan.minutes)||plan.minutes<0||plan.minutes>52560000)throw Error(tr('Hibás játékidő.'));next.minutes=plan.minutes;changes.push(tr('Játékidő módosítva.'));}
  if(!changes.length)throw Error(tr('Nem találtam végrehajtható OOC-módosítást. Pontosítsd, mi legyen a helyes állapot.'));

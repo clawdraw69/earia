@@ -25,7 +25,7 @@ test('Jelenetgenerálás: két karakterreferenciát ad át az edit-hívásnak',a
   const job=await jobs.start({game,characters:[a,b],packs,key:'k',kind:'scene',action:'kissing',explicit:true});
   assert.equal(job.phase,'done');
   assert.equal(calls[0].images.length,2);
-  assert.match(calls[0].prompt,/\(left:/);assert.match(calls[0].prompt,/\(right:/);
+  assert.match(calls[0].prompt,/Left character:/);assert.match(calls[0].prompt,/Right character:/);
   assert.equal(calls[0].size,packs.style.sizes.scene);
  }finally{await fs.rm(temp,{recursive:true,force:true});}
 });

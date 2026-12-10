@@ -70,18 +70,19 @@ export function mountImagePanel(game, { api, notify, characterId = null, onAccep
   }
 
   async function generate(again) {
+    job = null;
     for (const b of host.querySelectorAll('button')) b.disabled = true;
     status(t('Kép készül… ez akár 1–4 perc is lehet.'));
     try {
       job = await api('/images/' + game.id + '/generate', payload(again));
       selected = null;
-      if (job.previewUrl) { preview(job.previewUrl); q('[data-save]').disabled = false; status(t('Kész. Ha megfelel, fogadd el.')); }
+      if (job.previewUrl) { preview(job.previewUrl); q('[data-save]').disabled = false; status(job.message || t('Kész. Ha megfelel, fogadd el.')); }
     } catch (error) { status(error.message); }
     finally { for (const b of host.querySelectorAll('button')) b.disabled = false; q('[data-save]').disabled = !job?.previewUrl; }
   }
 
   q('[data-go]').onclick = () => generate(false);
-  q('[data-again]').onclick = () => { if (characterId) q('[data-prompt]').value = ''; generate(true); };
+  q('[data-again]').onclick = () => generate(true);
   q('[data-save]').onclick = async () => {
     try {
       if (characterId) {
@@ -95,13 +96,17 @@ export function mountImagePanel(game, { api, notify, characterId = null, onAccep
     } catch (error) { notify(error.message); }
   };
 
-  api('/images/' + game.id + '/list').then(r => {
+  if (!characterId) api('/images/' + game.id + '/list').then(r => {
     if (r.images?.length && !job) { preview(r.images.at(-1).url); status(t('Legutóbb mentett kép.')); }
   }).catch(() => {});
   if (characterId) api('/catalog').then(cat => {
     const sel = q('[data-model]'); if (!sel) return;
-    const models = (cat.images || []).filter(m => !/edit/.test(m.id));
+    const models = (cat.images || []);
     sel.innerHTML = models.map(m => `<option value="${esc(m.id)}">${esc(m.name)} · $${m.price}</option>`).join('');
-    if (cat.defaults?.image && models.some(m => m.id === cat.defaults.image)) sel.value = cat.defaults.image;
+    const currentImage = cat.current?.image || cat.defaults?.image;
+    const currentEdit = cat.current?.edit || cat.defaults?.edit;
+    const imgEntry = models.find(m => m.id === currentImage);
+    const preferred = (imgEntry?.operations?.includes('edit') ? currentImage : currentEdit) || currentImage;
+    if (preferred && models.some(m => m.id === preferred)) sel.value = preferred;
   }).catch(() => {});
 }

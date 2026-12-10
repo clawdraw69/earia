@@ -1,12 +1,18 @@
-param([ValidateSet('auto','en','hu')][string]$Language = 'auto')
+param([ValidateSet('auto','en','hu')][string]$Language = 'auto', [ValidateSet('auto','en','hu')][string]$DefaultLanguage = 'auto')
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'launcher-i18n.ps1')
 Set-Location -LiteralPath $PSScriptRoot
 $configFile = Join-Path $PSScriptRoot 'config.json'
 if (-not (Test-Path -LiteralPath $configFile)) { Copy-Item -LiteralPath 'config.example.json' -Destination $configFile }
 if ($Language -eq 'auto') {
-    try { $saved = (Get-Content -LiteralPath $configFile -Raw | ConvertFrom-Json).language } catch { $saved = $null }
-    $Language = if ($saved -in @('en', 'hu')) { $saved } elseif ((Get-Culture).Name -like 'hu*') { 'hu' } else { 'en' }
+    try { $cfg = Get-Content -LiteralPath $configFile -Raw | ConvertFrom-Json } catch { $cfg = $null }
+    $hasKey = [bool]$cfg.apiKeyEncrypted
+    $saved = $cfg.language
+    if ($hasKey -and $saved -in @('en', 'hu')) { $Language = $saved }
+    elseif ($DefaultLanguage -in @('en', 'hu')) { $Language = $DefaultLanguage }
+    elseif ($saved -in @('en', 'hu')) { $Language = $saved }
+    elseif ((Get-Culture).Name -like 'hu*') { $Language = 'hu' }
+    else { $Language = 'en' }
 }
 $env:EARIA_LANGUAGE = $Language
 $env:EARIA_PORT = '43201'

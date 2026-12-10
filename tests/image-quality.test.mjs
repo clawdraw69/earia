@@ -43,6 +43,47 @@ test('Hét teltségi fokozat külön szöveget kap, a szám is benne van', () =>
     seen.add(build[1]);
   }
   assert.equal(seen.size, 7);
+test('Közös jelenet-negatív: azonos alkatnál marad, ellentétesnél kimarad', () => {
+  const neg = scenePrompt(packs, [male('Ursa', { stats: [7, 4, 4, 1, 1, 1, 1] }), male('Wulf', { stats: [7, 4, 4, 1, 1, 1, 1] })], { explicit: false }).negative;
+  assert.match(neg, /slim/);
+  const mixed = scenePrompt(packs, [male('Ursa', { stats: [7, 4, 4, 1, 1, 1, 1] }), male('Wulf', { stats: [1, 4, 4, 1, 1, 1, 1] })], { explicit: false }).negative;
+  assert.doesNotMatch(mixed, /\bfat\b/);
+  assert.doesNotMatch(mixed, /\bslim\b/);
+});
+
+test('Farokméret és fenék fokozat megjelenik, a nemnek megfelelően', () => {
+  const small = characterPrompt(packs, male('Ursa', { stats: [4, 1, 1, 1, 1, 1, 1] }), { explicit: true }).prompt;
+  const big = characterPrompt(packs, male('Ursa', { stats: [4, 7, 7, 1, 1, 1, 1] }), { explicit: true }).prompt;
+  assert.match(small, /flat butt/i);
+  assert.match(small, /short thin penis/i);
+  assert.match(big, /huge spreading butt/i);
+  assert.match(big, /very large thick heavy penis/i);
+  const woman = characterPrompt(packs, female({ stats: [4, 1, 1, 1, 1, 1, 1] })).prompt;
+  assert.match(woman, /flat butt/i);
+  assert.match(woman, /barely there breasts/i);
+  assert.doesNotMatch(woman, /penis/i);
+});
+
+test('A túloldali fokozatok a negatívba kerülnek', () => {
+  const heavy = characterPrompt(packs, male('Ursa', { stats: [7, 7, 7, 1, 1, 1, 1] }), { explicit: true }).negative;
+  assert.match(heavy, /slim, lean, athletic/);
+  assert.match(heavy, /flat butt/);
+  assert.match(heavy, /small penis/);
+  const lean = characterPrompt(packs, female({ stats: [1, 1, 1, 1, 1, 1, 1] })).negative;
+  assert.match(lean, /fat, overweight, big belly/);
+  assert.match(lean, /big butt/);
+  assert.match(lean, /large breasts/);
+  const mid = characterPrompt(packs, female({ stats: [4, 4, 4, 1, 1, 1, 1] })).negative;
+  assert.doesNotMatch(mid, /slim, lean, athletic/);
+  assert.doesNotMatch(mid, /big butt/);
+});
+
+test('Természetes szöveges ág is kap farokméretet explicit módban', () => {
+  const prompt = characterPrompt(packs, male('Wulf', { stats: [4, 6, 6, 1, 1, 1, 1] }), { explicit: true, natural: true }).prompt;
+  assert.match(prompt, /penis/i);
+  assert.match(prompt, /butt/i);
+});
+
 });
 
 test('Alapból ruha, explicit módban meztelenség és anatómia', () => {

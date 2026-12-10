@@ -1,7 +1,7 @@
 {
   "language": "en",
   "textModel": "deepseek-v4.1-flash-1017-uncensored",
-  "imageModel": "pony-diffusion-v6",
+  "imageModel": "qwen-image-3-uncensored",
   "editModel": "qwen-edit-uncensored",
   "stylePack": "default",
   "speciesPack": "default",
